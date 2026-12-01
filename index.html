@@ -208,8 +208,17 @@ function renderProfile(){const name=userData.displayName||user?.displayName||"Yo
 async function loadOwnProfileGrid(){const grid=$("#profileGrid");if(!grid||!user)return;grid.innerHTML='<div class="empty">Loading your posts and reels…</div>';try{const [ps,rs]=await Promise.all([getDocs(query(collection(db,"posts"),where("uid","==",user.uid),limit(60))),getDocs(query(collection(db,"reels"),where("uid","==",user.uid),limit(60)))]);const items=[...ps.docs.map(d=>({type:"Post",...d.data()})),...rs.docs.map(d=>({type:"Reel",...d.data()}))];grid.innerHTML="";if(!items.length){grid.innerHTML='<div class="empty">You have not shared anything yet.</div>';return;}items.forEach(x=>{const t=document.createElement("div");t.className="tile profile-tile";if(x.imageURL){const im=document.createElement("img");im.src=x.imageURL;t.append(im)}else if(x.videoURL){const v=document.createElement("video");v.src=x.videoURL;v.muted=true;t.append(v)}else t.textContent=(x.caption||x.type).slice(0,35);const tag=document.createElement("small");tag.textContent=x.type==="Reel"?"▶ Reel":"▣ Post";t.append(tag);grid.append(t)});}catch(e){grid.innerHTML='<div class="empty">Could not load your posts and reels.</div>';console.error(e)}}
 async function openUserProfile(person){
  if(!person?.uid)return toast("Profile not available.");
- const profile=allUsers.find(x=>x.uid===person.uid)||person;
- if(profile.uid===user.uid){go("profile");return;}
+ const profileUid=person.uid;
+ if(profileUid===user.uid){go("profile");return;}
+ let profile=allUsers.find(x=>x.uid===profileUid)||null;
+ if(!profile){
+  try{
+   const profileSnap=await getDoc(doc(db,"publicProfiles",profileUid));
+   if(profileSnap.exists())profile={uid:profileUid,...profileSnap.data()};
+  }catch(error){console.error("Profile lookup failed:",error);}
+ }
+ profile={...(profile||{}),...person,uid:profileUid};
+
  viewingProfile=profile;go("userprofile");
  setAvatar($("#otherAvatar"),profile.displayName,profile.photoURL);
  $("#otherName").textContent=profile.displayName||"Member";$("#otherEmail").textContent="";$("#otherBio").textContent=profile.bio||"";
@@ -308,7 +317,7 @@ function startLiveData(){
  unsubReels=onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)),snap=>renderReels(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
 }
 function renderPost(id,p,container){const el=document.createElement("article");el.className="post";const name=p.displayName||"Member",photo=p.photoURL||"",liked=(p.likes||[]).includes(user.uid);el.innerHTML=`<div class="posthead"><div class="avatar">${avatarHTML(name,photo)}</div><div class="userline"><div class="username">${safeText(name)}</div><div class="handle">${p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"Recently"}</div></div><button class="follow-btn" data-profile="${safeText(p.uid)}">Profile</button>${p.uid===user.uid?'<button class="follow-btn" data-delete-post>Delete</button>':""}</div><div class="postvisual">${p.imageURL?`<img src="${safeText(p.imageURL)}" alt="Post image">`:`<div class="artword">${safeText(p.caption||"SHARE YOUR MOMENT").slice(0,80)}</div>`}</div><div class="postactions"><button class="action ${liked?"liked":""}" data-like>♡</button><button class="action" data-comment>▢</button><button class="action" data-share>↗</button></div><div class="postbody"><b>${(p.likes||[]).length} likes</b><p class="caption"><b>${safeText(name)}</b>${safeText(p.caption||"")}</p><div class="commentline"><button data-view-comments>View comments</button> <button data-add-comment>Add comment</button></div><div class="comment-list" id="comments-${id}" hidden></div></div>`;
- el.querySelector("[data-profile]").onclick=()=>openUserProfile(allUsers.find(x=>x.uid===p.uid));
+ el.querySelector("[data-profile]").onclick=()=>openUserProfile(allUsers.find(x=>x.uid===p.uid)||{uid:p.uid,displayName:p.displayName||"Member",photoURL:p.photoURL||"",bio:""});
  el.querySelector("[data-like]").onclick=async()=>{try{await updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(user.uid):arrayUnion(user.uid)});if(!liked)await createNotification(p.uid,"like","liked your post",id,"post");}catch(e){toast("Like failed: "+e.message)}};
  el.querySelector("[data-view-comments]").onclick=()=>viewComments(id,el.querySelector(".comment-list"),el.querySelector("[data-view-comments]"));
  el.querySelector("[data-add-comment]").onclick=()=>addComment(id,el.querySelector(".comment-list"));
