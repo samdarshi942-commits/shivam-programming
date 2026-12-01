@@ -353,6 +353,17 @@ function startLiveData(){
  unsubReels=onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)),snap=>renderReels(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
 }
 function renderPost(id,p,container){const el=document.createElement("article");el.className="post";const name=p.displayName||"Member",photo=p.photoURL||"",liked=(p.likes||[]).includes(user.uid);el.innerHTML=`<div class="posthead"><div class="avatar">${avatarHTML(name,photo)}</div><div class="userline"><div class="username">${safeText(name)}</div><div class="handle">${p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"Recently"}</div></div><button class="follow-btn" data-profile="${safeText(p.uid)}">Profile</button>${p.uid===user.uid?'<button class="follow-btn" data-delete-post>Delete</button>':""}</div><div class="postvisual">${p.imageURL?`<img src="${safeText(p.imageURL)}" alt="Post image">`:`<div class="artword">${safeText(p.caption||"SHARE YOUR MOMENT").slice(0,80)}</div>`}</div><div class="postactions"><button class="action ${liked?"liked":""}" data-like>♡</button><button class="action" data-comment>▢</button><button class="action" data-share>↗</button></div><div class="postbody"><b>${(p.likes||[]).length} likes</b><p class="caption"><b>${safeText(name)}</b>${safeText(p.caption||"")}</p><div class="commentline"><button data-view-comments>View comments</button> <button data-add-comment>Add comment</button></div><div class="comment-list" id="comments-${id}" hidden></div></div>`;
+ const openPostAuthor=event=>{
+  event.preventDefault();event.stopPropagation();
+  const uid=p.uid||p.userId||p.authorUid||p.ownerUid;
+  if(!uid){toast("Post owner ID nahi mili.");return;}
+  openUserProfile(allUsers.find(x=>x.uid===uid)||{uid,displayName:name,photoURL:photo,bio:""});
+ };
+ const authorAvatar=el.querySelector(".posthead .avatar");
+ const authorInfo=el.querySelector(".posthead .userline");
+ [authorAvatar,authorInfo].forEach(target=>{
+  if(target){target.style.cursor="pointer";target.title="Open profile";target.addEventListener("click",openPostAuthor);}
+ });
  const profileButton=el.querySelector("[data-profile]");
  if(profileButton){
    profileButton.type="button";
