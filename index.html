@@ -353,7 +353,17 @@ function startLiveData(){
  unsubReels=onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)),snap=>renderReels(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
 }
 function renderPost(id,p,container){const el=document.createElement("article");el.className="post";const name=p.displayName||"Member",photo=p.photoURL||"",liked=(p.likes||[]).includes(user.uid);el.innerHTML=`<div class="posthead"><div class="avatar">${avatarHTML(name,photo)}</div><div class="userline"><div class="username">${safeText(name)}</div><div class="handle">${p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"Recently"}</div></div><button class="follow-btn" data-profile="${safeText(p.uid)}">Profile</button>${p.uid===user.uid?'<button class="follow-btn" data-delete-post>Delete</button>':""}</div><div class="postvisual">${p.imageURL?`<img src="${safeText(p.imageURL)}" alt="Post image">`:`<div class="artword">${safeText(p.caption||"SHARE YOUR MOMENT").slice(0,80)}</div>`}</div><div class="postactions"><button class="action ${liked?"liked":""}" data-like>♡</button><button class="action" data-comment>▢</button><button class="action" data-share>↗</button></div><div class="postbody"><b>${(p.likes||[]).length} likes</b><p class="caption"><b>${safeText(name)}</b>${safeText(p.caption||"")}</p><div class="commentline"><button data-view-comments>View comments</button> <button data-add-comment>Add comment</button></div><div class="comment-list" id="comments-${id}" hidden></div></div>`;
- // Profile opening is handled by the document-level delegated click listener below.
+ const profileButton=el.querySelector("[data-profile]");
+ if(profileButton){
+  profileButton.type="button";
+  profileButton.onclick=event=>{
+   event.preventDefault();event.stopPropagation();
+   const uid=p.uid;
+   if(!uid){toast("Is post ke owner ki profile ID nahi mili.");return;}
+   const person=allUsers.find(x=>x.uid===uid)||{uid,displayName:name,photoURL:photo,bio:""};
+   openUserProfile(person);
+  };
+ }
  el.querySelector("[data-like]").onclick=async()=>{try{await updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(user.uid):arrayUnion(user.uid)});if(!liked)await createNotification(p.uid,"like","liked your post",id,"post");}catch(e){toast("Like failed: "+e.message)}};
  el.querySelector("[data-view-comments]").onclick=()=>viewComments(id,el.querySelector(".comment-list"),el.querySelector("[data-view-comments]"));
  el.querySelector("[data-add-comment]").onclick=()=>addComment(id,el.querySelector(".comment-list"));
@@ -402,22 +412,8 @@ async function deletePost(postId,button){
   toast("Post and comments deleted.");
  }catch(e){console.error(e);toast("Delete failed: "+e.message);button.disabled=false;button.textContent="Delete";}
 }
-// Delegated profile navigation also handles dynamically-rendered cards and buttons reliably on desktop.
-document.addEventListener("click",event=>{
- const profileButton=event.target.closest("[data-profile]");
- if(profileButton){
-  event.preventDefault();event.stopPropagation();
-  const uid=profileButton.getAttribute("data-profile");
-  if(uid)openUserProfile(allUsers.find(x=>x.uid===uid)||{uid,displayName:"Member",photoURL:"",bio:""});
-  return;
- }
- const profileCard=event.target.closest("[data-open-profile]");
- if(profileCard&&!event.target.closest("button.follow")){
-  const uid=profileCard.getAttribute("data-open-profile");
-  if(uid)openUserProfile(allUsers.find(x=>x.uid===uid)||{uid,displayName:"Member",photoURL:"",bio:""});
- }
-},true);
-function renderPeople(){const others=allUsers.filter(x=>x.uid!==user.uid);const makePerson=p=>{const el=document.createElement("div");el.className="suggest";el.dataset.openProfile=p.uid;const av=document.createElement("div");av.className="avatar";setAvatar(av,p.displayName,p.photoURL);const info=document.createElement("div");info.className="userline";info.innerHTML=`<b>${safeText(p.displayName||"Member")}</b><div class="handle"></div>`;const btn=document.createElement("button");btn.className="follow";btn.textContent=(userData.following||[]).includes(p.uid)?"Following":"Follow";btn.onclick=()=>toggleFollow(p.uid,btn);el.append(av,info,btn);el.onclick=e=>{if(e.target!==btn)openUserProfile(p)};return el};
+// Profile cards use their own direct click handlers; this avoids desktop event-delegation issues.
+function renderPeople(){const others=allUsers.filter(x=>x.uid!==user.uid);const makePerson=p=>{const el=document.createElement("div");el.className="suggest";el.dataset.openProfile=p.uid;const av=document.createElement("div");av.className="avatar";setAvatar(av,p.displayName,p.photoURL);const info=document.createElement("div");info.className="userline";info.innerHTML=`<b>${safeText(p.displayName||"Member")}</b><div class="handle"></div>`;const btn=document.createElement("button");btn.className="follow";btn.textContent=(userData.following||[]).includes(p.uid)?"Following":"Follow";btn.type="button";btn.onclick=event=>{event.stopPropagation();toggleFollow(p.uid,btn)};el.append(av,info,btn);el.tabIndex=0;el.setAttribute("role","button");el.onclick=e=>{if(e.target!==btn)openUserProfile(p)};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openUserProfile(p)}};return el};
  ["#suggestions","#exploreUsers","#peopleList"].forEach((s,i)=>{const box=$(s);if(!box)return;box.innerHTML="";const list=i===0?others.slice(0,5):others;if(!list.length){box.innerHTML='<div class="empty">No other members yet.</div>';return;}list.forEach(p=>box.append(makePerson(p)))});
 }
 function renderStories(stories){
