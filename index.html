@@ -183,7 +183,7 @@ function uploadFileWithProgress(path,file,button,doneLabel){
 function safeText(v=""){return String(v??"")}
 function avatarHTML(name,photo){return photo?`<img src="${photo}" alt="">`:safeText(name||"?").trim().slice(0,1).toUpperCase()||"?"}
 function setAvatar(el,name,photo){if(el){el.innerHTML="";if(photo){const im=document.createElement("img");im.src=photo;im.alt="";el.append(im)}else el.textContent=(name||"?").trim().slice(0,1).toUpperCase()}}
-function go(page){$("main section").forEach(s=>s.hidden=s.id!=="page-"+page);$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.body.classList.toggle("reels-mode",page==="reels");window.scrollTo({top:0,behavior:"smooth"})}
+function go(page){$$("main section").forEach(section=>section.hidden=section.id!=="page-"+page);$$("[data-page]").forEach(button=>button.classList.toggle("active",button.dataset.page===page));document.body.classList.toggle("reels-mode",page==="reels");window.scrollTo({top:0,behavior:"smooth"})}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>{go(b.dataset.page);if(b.dataset.page==="profile")loadOwnProfileGrid();}));
 function openModal(id){$("#"+id).classList.add("show")}function closeModals(){stopStoryMusicPreview();const storyPlayer=$("#storyMusicPlayer");if(storyPlayer){storyPlayer.pause();storyPlayer.currentTime=0;}$$(".overlay").forEach(x=>x.classList.remove("show"))}
 // One delegated close handler keeps every modal's X/Cancel control working,
