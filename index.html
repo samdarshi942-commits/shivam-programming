@@ -186,7 +186,7 @@ function uploadFileWithProgress(path,file,button,doneLabel){
  });
 }
 
-function isPuspamAccount(profile={}){return [profile.displayName,profile.username].some(v=>String(v||"").trim().toLowerCase()==="puspam");}
+function isPuspamAccount(profile={}){return [profile.displayName,profile.username].some(v=>["puspam","pushpam"].includes(String(v||"").trim().toLowerCase()));}
 function addAccountBadges(el,profile={}){if(!el||!isPuspamAccount(profile))return;const tick=document.createElement("span");tick.className="sp-verified-tick";tick.textContent="✓";tick.title="Verified account";tick.setAttribute("aria-label","Verified");const ceo=document.createElement("span");ceo.className="sp-ceo-badge";ceo.textContent="CEO";el.append(tick,ceo);}
 function setAccountName(el,name,profile={}){if(!el)return;el.textContent=name||"Member";addAccountBadges(el,profile);}
 
