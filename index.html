@@ -45,9 +45,21 @@
 (function(){
  const splash=document.getElementById("sp-opening-splash");
  if(!splash)return;
- const hide=()=>splash.classList.add("sp-hide");
- window.addEventListener("pageshow",()=>{window.setTimeout(hide,1900)},{once:true});
- window.setTimeout(hide,3500);
+ // Always start each fresh page visit with the brand screen visible.
+ splash.classList.remove("sp-hide");
+ document.documentElement.classList.add("sp-brand-opening");
+ let hidden=false;
+ const hide=()=>{
+   if(hidden)return;
+   hidden=true;
+   splash.classList.add("sp-hide");
+   document.documentElement.classList.remove("sp-brand-opening");
+   window.setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},650);
+ };
+ // Keep the logo visible long enough to be noticed, then reveal the site.
+ window.setTimeout(hide,2400);
+ // Safety fallback if a browser suspends the normal timer during page restore.
+ window.addEventListener("pageshow",()=>{if(!hidden)window.setTimeout(hide,2400)},{once:true});
 })();
 </script>
 
