@@ -509,6 +509,38 @@ function renderReels(reels){
   const el=document.createElement("article");el.className="post";
   el.innerHTML='<div class="posthead"><div class="avatar"></div><div class="userline"><b>'+safeText(r.displayName||"Member")+'</b><div class="handle">Reel</div></div></div><div style="padding:12px"><video class="reel-video" src="'+safeText(r.videoURL)+'" controls playsinline></video><p>'+safeText(r.caption||"")+'</p><div class="reel-actions"><button data-reel-like>♥ <span>'+likes.length+'</span></button><button data-reel-share>↗ Share</button><button data-reel-comments>▢ Comments</button>'+(r.uid===user.uid?'<button data-reel-delete>🗑 Delete</button>':'')+'</div><div class="reel-comments" hidden></div><form class="reel-comment-box"><input placeholder="Write a comment…" maxlength="500"><button class="follow-btn" type="submit">Send</button></form></div>';
   const av=el.querySelector(".avatar");setAvatar(av,r.displayName,r.photoURL);
+  // Instagram-style reel playback: play only while visible; pause off-screen.
+  const reelVideo=el.querySelector(".reel-video");
+  if(reelVideo){
+   reelVideo.muted=true;
+   reelVideo.loop=true;
+   reelVideo.playsInline=true;
+   let manuallyPaused=false;
+   let automaticPlaybackAction=false;
+   reelVideo.addEventListener("pause",()=>{
+    if(!automaticPlaybackAction)manuallyPaused=true;
+   });
+   reelVideo.addEventListener("play",()=>{
+    if(!automaticPlaybackAction)manuallyPaused=false;
+   });
+   const visibilityObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+     if(entry.target!==reelVideo)return;
+     if(entry.isIntersecting&&entry.intersectionRatio>=0.65&&!manuallyPaused){
+      automaticPlaybackAction=true;
+      const playPromise=reelVideo.play();
+      if(playPromise&&typeof playPromise.then==="function"){
+       playPromise.catch(()=>{}).finally(()=>{automaticPlaybackAction=false;});
+      }else{automaticPlaybackAction=false;}
+     }else if(!entry.isIntersecting||entry.intersectionRatio<0.25){
+      automaticPlaybackAction=true;
+      reelVideo.pause();
+      automaticPlaybackAction=false;
+     }
+    });
+   },{threshold:[0,0.25,0.65,1]});
+   visibilityObserver.observe(reelVideo);
+  }
   const deleteBtn=el.querySelector("[data-reel-delete]");if(deleteBtn)deleteBtn.onclick=()=>deleteReel(r.id,deleteBtn);
   const likeBtn=el.querySelector("[data-reel-like]");if(liked)likeBtn.classList.add("liked");
   likeBtn.onclick=async()=>{try{await updateDoc(doc(db,"reels",r.id),{likes:liked?arrayRemove(user.uid):arrayUnion(user.uid)});if(!liked)await createNotification(r.uid,"like","liked your reel",r.id,"reel");}catch(e){toast("Reel like failed: "+e.message)}};
