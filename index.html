@@ -355,16 +355,21 @@ function startLiveData(){
 function renderPost(id,p,container){const el=document.createElement("article");el.className="post";const name=p.displayName||"Member",photo=p.photoURL||"",liked=(p.likes||[]).includes(user.uid);el.innerHTML=`<div class="posthead"><div class="avatar">${avatarHTML(name,photo)}</div><div class="userline"><div class="username">${safeText(name)}</div><div class="handle">${p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"Recently"}</div></div><button class="follow-btn" data-profile="${safeText(p.uid)}">Profile</button>${p.uid===user.uid?'<button class="follow-btn" data-delete-post>Delete</button>':""}</div><div class="postvisual">${p.imageURL?`<img src="${safeText(p.imageURL)}" alt="Post image">`:`<div class="artword">${safeText(p.caption||"SHARE YOUR MOMENT").slice(0,80)}</div>`}</div><div class="postactions"><button class="action ${liked?"liked":""}" data-like>♡</button><button class="action" data-comment>▢</button><button class="action" data-share>↗</button></div><div class="postbody"><b>${(p.likes||[]).length} likes</b><p class="caption"><b>${safeText(name)}</b>${safeText(p.caption||"")}</p><div class="commentline"><button data-view-comments>View comments</button> <button data-add-comment>Add comment</button></div><div class="comment-list" id="comments-${id}" hidden></div></div>`;
  const profileButton=el.querySelector("[data-profile]");
  if(profileButton){
-  profileButton.type="button";
-  profileButton.onclick=event=>{
-   event.preventDefault();event.stopPropagation();
-   const uid=p.uid;
-   if(!uid){toast("Is post ke owner ki profile ID nahi mili.");return;}
-   const person=allUsers.find(x=>x.uid===uid)||{uid,displayName:name,photoURL:photo,bio:""};
-   openUserProfile(person);
-  };
- }
- el.querySelector("[data-like]").onclick=async()=>{try{await updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(user.uid):arrayUnion(user.uid)});if(!liked)await createNotification(p.uid,"like","liked your post",id,"post");}catch(e){toast("Like failed: "+e.message)}};
+   profileButton.type="button";
+   profileButton.style.cursor="pointer";
+   profileButton.style.position="relative";
+   profileButton.style.zIndex="2";
+   const openAuthorProfile=event=>{
+    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();
+    const uid=p.uid||p.userId||p.authorUid||p.ownerUid;
+    if(!uid){toast("Post owner ID nahi mili. Is post ka data incomplete hai.");return;}
+    const person=allUsers.find(x=>x.uid===uid)||{uid,displayName:name,photoURL:photo,bio:""};
+    openUserProfile(person);
+   };
+   profileButton.onclick=null;
+   profileButton.addEventListener("click",openAuthorProfile,true);
+  }
+  el.querySelector("[data-like]").onclick=async()=>{try{await updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(user.uid):arrayUnion(user.uid)});if(!liked)await createNotification(p.uid,"like","liked your post",id,"post");}catch(e){toast("Like failed: "+e.message)}};
  el.querySelector("[data-view-comments]").onclick=()=>viewComments(id,el.querySelector(".comment-list"),el.querySelector("[data-view-comments]"));
  el.querySelector("[data-add-comment]").onclick=()=>addComment(id,el.querySelector(".comment-list"));
  const deleteBtn=el.querySelector("[data-delete-post]");
