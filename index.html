@@ -13,9 +13,29 @@
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(480px,100%);display:grid;gap:14px;position:relative}.modal textarea{min-height:90px;background:#0d111b;color:white;border:1px solid var(--line);border-radius:12px;padding:12px}.modal input{max-width:100%}.close{position:absolute;right:14px;top:10px;background:none;font-size:24px}.overlay.show{z-index:30}.story{border:0}.story-media{max-width:100%;max-height:70vh}.story-music-results{display:grid;gap:8px;max-height:220px;overflow:auto}.story-track{display:flex;align-items:center;gap:9px;background:#0d111b;border:1px solid var(--line);border-radius:12px;padding:8px}.story-track img{width:42px;height:42px;object-fit:cover;border-radius:8px}.story-track button{background:#7565d8;padding:7px 10px;border-radius:9px}.story-track .track-info{min-width:0;flex:1}.story-track .track-info b,.story-track .track-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.comment-list{margin-top:8px;display:grid;gap:5px;font-size:13px}.reel-video{width:100%;max-height:72vh;background:#000;border-radius:16px}.call-btn{margin-left:auto;background:#292342;padding:8px 12px;border-radius:10px;color:white}.follow-btn{background:#7565d8;padding:7px 12px;border-radius:10px;color:white}.follow-btn.following{background:#30364a}.posthead .follow-btn{margin-left:auto}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.dp-upload{display:inline-flex;align-items:center;gap:6px;background:#292342;padding:8px 12px;border-radius:10px;color:white;cursor:pointer;font-size:13px}.reel-actions{display:flex;gap:15px;padding:8px 4px}.reel-actions button{background:none;color:inherit;font-size:16px}.reel-comment-box{display:flex;gap:8px;margin-top:8px}.reel-comment-box input{flex:1;min-width:0;background:#0d111b;border:1px solid var(--line);border-radius:10px;padding:9px;color:white}.reel-comments{display:grid;gap:5px;font-size:13px;margin-top:8px}.profile-actions button{background:#292342;padding:9px 13px;border-radius:10px}.other-profile-actions{margin:12px 0 0;justify-content:flex-start}.other-profile-actions button{min-width:118px;padding:9px 18px;font-weight:750}.other-profile-actions .profile-follow-btn{background:#287cff;color:#fff}.other-profile-actions .profile-follow-btn.following{background:#414653;color:#fff}.other-profile-actions .profile-message-btn{background:#292f40;color:#fff}.profile-tile{position:relative;cursor:pointer}.profile-tile small{position:absolute;bottom:7px;left:7px;background:#090b12c9;padding:3px 7px;border-radius:7px;font-size:11px}@media(max-width:700px){.modal{padding:20px}} 
 
 
-/* Verified PUSPAM CEO account */
-.sp-verified-tick{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:5px;border-radius:50%;background:#2798ff;color:#fff;font-size:11px;font-weight:900;vertical-align:middle;line-height:1;box-shadow:0 0 0 2px #121622}
-.sp-ceo-badge{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:6px;background:linear-gradient(110deg,#f5c65b,#e89a36);color:#211707;font-size:9px;font-weight:900;letter-spacing:.7px;vertical-align:middle;line-height:1.5}
+/* Premium 3D verified + CEO identity — rendered only for PUSPAM */
+.sp-verified-tick{
+ display:inline-grid;place-items:center;position:relative;isolation:isolate;
+ width:19px;height:19px;margin-left:6px;border:1px solid #bde8ff;
+ border-radius:50%;vertical-align:middle;line-height:1;
+ color:#fff;font-size:12px;font-weight:1000;
+ background:radial-gradient(circle at 30% 22%,#e9fbff 0 5%,#71d3ff 18%,#1687f5 48%,#0750bd 78%,#032d78 100%);
+ box-shadow:inset 0 2px 3px #ffffffd9,inset 0 -3px 5px #002c78a8,0 2px 0 #063c91,0 4px 9px #168bff70,0 0 12px #42baff66;
+ text-shadow:0 1px 2px #003a86;
+}
+.sp-verified-tick:before{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid #ffffff70;pointer-events:none}
+.sp-ceo-badge{
+ display:inline-flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+ margin-left:7px;padding:3px 9px 3px 8px;border:1px solid #ffe7a0;border-radius:7px;
+ color:#482800;font-size:9px;font-weight:1000;letter-spacing:1.15px;vertical-align:middle;line-height:1.35;
+ background:linear-gradient(180deg,#fff4c7 0%,#ffd978 22%,#e9a832 58%,#a95d08 100%);
+ box-shadow:inset 0 1px 2px #fff,inset 0 -2px 3px #7b430b80,0 2px 0 #75410c,0 4px 9px #e6a52d55;
+ text-shadow:0 1px 0 #fff4c5;
+}
+.sp-ceo-badge:before{content:"";position:absolute;inset:1px;border:1px solid #fff5c680;border-radius:5px;pointer-events:none}
+.sp-ceo-badge:after{content:"";position:absolute;top:-60%;left:-45%;width:35%;height:220%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,#ffffffb8,transparent);animation:sp-ceo-shine 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes sp-ceo-shine{0%,62%{left:-45%;opacity:0}72%{opacity:1}100%{left:125%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.sp-ceo-badge:after{animation:none;display:none}}
 
 /* Shivam Programing opening splash */
 #sp-opening-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#29214b 0%,#111522 42%,#080a10 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
