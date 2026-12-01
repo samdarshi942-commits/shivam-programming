@@ -448,8 +448,8 @@ function renderStories(stories){
  const active=stories.filter(s=>{const expiry=s.expiresAt?.toDate?s.expiresAt.toDate().getTime():new Date(s.expiresAt||0).getTime();return !expiry||expiry>Date.now()});
  const latestByUser=new Map();active.forEach(s=>{if(!latestByUser.has(s.uid))latestByUser.set(s.uid,s)});
  const own=latestByUser.get(user.uid);
- if(own){const b=document.createElement("button");b.className="story";b.innerHTML='<div class="story-ring"><div class="avatar">'+avatarHTML(userData.displayName,userData.photoURL)+'</div></div>Your story';b.onclick=()=>viewStory(own);bar.append(b);}
- latestByUser.forEach((s,uid)=>{if(uid===user.uid)return;const p=allUsers.find(x=>x.uid===uid)||{};const b=document.createElement("button");b.className="story";b.innerHTML='<div class="story-ring"><div class="avatar">'+avatarHTML(p.displayName||s.displayName,p.photoURL||s.photoURL)+'</div></div>'+safeText(p.displayName||s.displayName||"Member")+(isPuspamAccount(p)?' <span class="sp-verified-tick" title="Verified">✓</span><span class="sp-ceo-badge">CEO</span>':"");b.onclick=()=>viewStory(s);bar.append(b);});
+ if(own){const b=document.createElement("button");b.className="story";b.innerHTML='<div class="story-ring"><div class="avatar">'+avatarHTML(userData.displayName,userData.photoURL)+'</div></div>Your story'+(isPuspamAccount(userData)?' <span class="sp-verified-tick">✓</span><span class="sp-ceo-badge">CEO</span>':"");b.onclick=()=>viewStory(own);bar.append(b);}
+ latestByUser.forEach((s,uid)=>{if(uid===user.uid)return;const p={...(allUsers.find(x=>x.uid===uid)||{}),...s};const b=document.createElement("button");b.className="story";b.innerHTML='<div class="story-ring"><div class="avatar">'+avatarHTML(p.displayName,p.photoURL)+'</div></div>'+safeText(p.displayName||"Member")+(isPuspamAccount(p)?' <span class="sp-verified-tick" title="Verified">✓</span><span class="sp-ceo-badge">CEO</span>':"");b.onclick=()=>viewStory(s);bar.append(b);});
 }
 async function deleteStory(storyId,button){
  if(!confirm("Delete your story? This cannot be undone."))return;
@@ -525,7 +525,7 @@ async function viewStory(s){
  };
  actions.append(likeBtn,commentBtn,addBtn);
  if(own){const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="🗑 Delete story";del.onclick=()=>deleteStory(s.id,del);actions.append(del);}
- $("#storyViewerContent").innerHTML=media+music;
+ const storyOwner=allUsers.find(x=>x.uid===s.uid)||{};const storyProfile={...storyOwner,...s};const storyHeading=document.createElement("div");storyHeading.className="story-owner-name";storyHeading.style.cssText="font-weight:800;margin-bottom:10px";storyHeading.textContent=storyProfile.displayName||"Member";addAccountBadges(storyHeading,storyProfile);$("#storyViewerContent").innerHTML="";$("#storyViewerContent").append(storyHeading);$("#storyViewerContent").insertAdjacentHTML("beforeend",media+music);
  $("#storyViewerContent").append(actions,comments);
  openModal("storyViewer");
  const player=$("#storyMusicPlayer");if(player){player.addEventListener("timeupdate",()=>{if(player.currentTime>=60){player.pause();player.currentTime=60;}});player.play().catch(()=>{});}
