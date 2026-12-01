@@ -524,7 +524,8 @@ function renderReels(reels){
   // Instagram-style reel playback: play only while visible; pause off-screen.
   const reelVideo=el.querySelector(".reel-video");
   if(reelVideo){
-   reelVideo.muted=true;
+   reelVideo.muted=false;
+   reelVideo.volume=1;
    reelVideo.loop=true;
    reelVideo.playsInline=true;
    let manuallyPaused=false;
