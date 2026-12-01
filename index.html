@@ -11,12 +11,46 @@
 @media(max-width:1050px){.app{grid-template-columns:210px minmax(0,1fr)}.rightcol{display:none}}
 @media(max-width:700px){.app{display:block;padding:15px 13px 80px}.sidebar{display:none}.mobilebrand{display:block}.topbar{margin-bottom:16px}.search{width:55%}.chatlayout{grid-template-columns:1fr;min-height:550px}.chatlist{display:block;border-right:0;border-bottom:1px solid var(--line);max-height:190px;overflow:auto}.chatwindow{min-height:420px}.profilehero{align-items:flex-start}.profilehero .avatar{width:70px;height:70px}.stats{gap:13px}.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#111622f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 4px;z-index:5}.bottomnav button{background:none;font-size:21px}.bottomnav button.active{color:#ad9eff}}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(480px,100%);display:grid;gap:14px;position:relative}.modal textarea{min-height:90px;background:#0d111b;color:white;border:1px solid var(--line);border-radius:12px;padding:12px}.modal input{max-width:100%}.close{position:absolute;right:14px;top:10px;background:none;font-size:24px}.overlay.show{z-index:30}.story{border:0}.story-media{max-width:100%;max-height:70vh}.story-music-results{display:grid;gap:8px;max-height:220px;overflow:auto}.story-track{display:flex;align-items:center;gap:9px;background:#0d111b;border:1px solid var(--line);border-radius:12px;padding:8px}.story-track img{width:42px;height:42px;object-fit:cover;border-radius:8px}.story-track button{background:#7565d8;padding:7px 10px;border-radius:9px}.story-track .track-info{min-width:0;flex:1}.story-track .track-info b,.story-track .track-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.comment-list{margin-top:8px;display:grid;gap:5px;font-size:13px}.reel-video{width:100%;max-height:72vh;background:#000;border-radius:16px}.call-btn{margin-left:auto;background:#292342;padding:8px 12px;border-radius:10px;color:white}.follow-btn{background:#7565d8;padding:7px 12px;border-radius:10px;color:white}.follow-btn.following{background:#30364a}.posthead .follow-btn{margin-left:auto}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.dp-upload{display:inline-flex;align-items:center;gap:6px;background:#292342;padding:8px 12px;border-radius:10px;color:white;cursor:pointer;font-size:13px}.reel-actions{display:flex;gap:15px;padding:8px 4px}.reel-actions button{background:none;color:inherit;font-size:16px}.reel-comment-box{display:flex;gap:8px;margin-top:8px}.reel-comment-box input{flex:1;min-width:0;background:#0d111b;border:1px solid var(--line);border-radius:10px;padding:9px;color:white}.reel-comments{display:grid;gap:5px;font-size:13px;margin-top:8px}.profile-actions button{background:#292342;padding:9px 13px;border-radius:10px}.profile-tile{position:relative;cursor:pointer}.profile-tile small{position:absolute;bottom:7px;left:7px;background:#090b12c9;padding:3px 7px;border-radius:7px;font-size:11px}@media(max-width:700px){.modal{padding:20px}} 
+
+/* Shivam Programing opening splash */
+#sp-opening-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#29214b 0%,#111522 42%,#080a10 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#sp-opening-splash.sp-hide{opacity:0;visibility:hidden;pointer-events:none}
+#sp-opening-splash .sp-splash-inner{display:flex;flex-direction:column;align-items:center;gap:15px;padding:24px;text-align:center;animation:sp-rise .8s cubic-bezier(.2,.8,.2,1) both}
+#sp-opening-splash .sp-logo{width:78px;height:78px;display:grid;place-items:center;border-radius:25px;background:linear-gradient(135deg,#8877ff,#db78b6);box-shadow:0 12px 50px #9b8cff55;font-size:30px;font-weight:950;letter-spacing:-2px}
+#sp-opening-splash .sp-name{font-size:clamp(25px,6vw,36px);font-weight:900;letter-spacing:-1.4px}
+#sp-opening-splash .sp-name span{color:#aa9aff}
+#sp-opening-splash .sp-tagline{font-size:11px;letter-spacing:3px;color:#aab2c4}
+#sp-opening-splash .sp-loader{width:150px;height:3px;margin-top:13px;border-radius:9px;background:#ffffff20;overflow:hidden}
+#sp-opening-splash .sp-loader:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#8877ff,#ff75aa);animation:sp-load 1.25s ease-in-out infinite}
+@keyframes sp-rise{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sp-load{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#sp-opening-splash,#sp-opening-splash .sp-splash-inner{animation:none;transition:none}#sp-opening-splash .sp-loader:after{animation:none;width:100%}}
+
 </style>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9831466132061861"
      crossorigin="anonymous"></script>
 </head>
 <body>
+
+<div id="sp-opening-splash" role="status" aria-label="Loading Shivam Programing">
+ <div class="sp-splash-inner">
+  <div class="sp-logo" aria-hidden="true">SP</div>
+  <div class="sp-name">Shivam <span>Programing</span></div>
+  <div class="sp-tagline">YOUR PEOPLE, YOUR SPACE</div>
+  <div class="sp-loader" aria-hidden="true"></div>
+ </div>
+</div>
+<script>
+(function(){
+ const splash=document.getElementById("sp-opening-splash");
+ if(!splash)return;
+ const hide=()=>splash.classList.add("sp-hide");
+ window.addEventListener("pageshow",()=>{window.setTimeout(hide,1900)},{once:true});
+ window.setTimeout(hide,3500);
+})();
+</script>
+
 <div id="authScreen" class="authscreen">
  <div class="authcard">
   <h1>shivam <span>programing.</span></h1><p>Your people, your space. Sign in to join the community.</p>
