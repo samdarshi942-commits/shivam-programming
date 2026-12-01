@@ -529,27 +529,15 @@ function renderReels(reels){
    reelVideo.volume=1;
    reelVideo.loop=true;
    reelVideo.playsInline=true;
-   let manuallyPaused=false;
-   let automaticPlaybackAction=false;
-   reelVideo.addEventListener("pause",()=>{
-    if(!automaticPlaybackAction)manuallyPaused=true;
-   });
-   reelVideo.addEventListener("play",()=>{
-    if(!automaticPlaybackAction)manuallyPaused=false;
-   });
+   // Pause reels that leave the screen; always resume when they become visible again.
    const visibilityObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
      if(entry.target!==reelVideo)return;
-     if(entry.isIntersecting&&entry.intersectionRatio>=0.65&&!manuallyPaused){
-      automaticPlaybackAction=true;
+     if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
       const playPromise=reelVideo.play();
-      if(playPromise&&typeof playPromise.then==="function"){
-       playPromise.catch(()=>{}).finally(()=>{automaticPlaybackAction=false;});
-      }else{automaticPlaybackAction=false;}
+      if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(()=>{});
      }else if(!entry.isIntersecting||entry.intersectionRatio<0.25){
-      automaticPlaybackAction=true;
       reelVideo.pause();
-      automaticPlaybackAction=false;
      }
     });
    },{threshold:[0,0.25,0.65,1]});
