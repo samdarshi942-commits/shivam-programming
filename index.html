@@ -816,5 +816,27 @@ if(!configured){
  }
 }
 </script>
+<script>
+/* Navigation safety net: keeps the main tabs usable even if a Firebase module fails to load. */
+(function(){
+ function showPage(page){
+  var sections=document.querySelectorAll("main section");
+  var target=document.getElementById("page-"+page);
+  if(!target)return;
+  sections.forEach(function(section){section.hidden=section!==target;});
+  document.querySelectorAll("[data-page]").forEach(function(button){
+   button.classList.toggle("active",button.getAttribute("data-page")===page);
+  });
+  document.body.classList.toggle("reels-mode",page==="reels");
+  window.scrollTo({top:0,behavior:"auto"});
+ }
+ document.addEventListener("click",function(event){
+  var nav=event.target.closest("[data-page]");
+  if(nav){event.preventDefault();showPage(nav.getAttribute("data-page"));return;}
+  var back=event.target.closest("#reelBackBtn");
+  if(back){event.preventDefault();showPage("home");}
+ },true);
+})();
+</script>
 </body>
 </html>
