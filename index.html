@@ -207,27 +207,63 @@ $("#logoutBtn").onclick=()=>signOut(auth);
 function renderProfile(){const name=userData.displayName||user?.displayName||"Your account",photo=userData.photoURL||user?.photoURL||"";$("#followerCount").textContent=(userData.followers||[]).length;$("#followingCount").textContent=(userData.following||[]).length;["#topAvatar","#sideAvatar","#profileAvatar","#myStoryAvatar"].forEach(s=>setAvatar($(s),name,photo));$("#sideName").textContent=name;$("#sideEmail").textContent="";$("#profileName").textContent=name;$("#profileEmail").textContent="";$("#profileBio").textContent=userData.bio||"";$("#displayName").value=name;$("#bioText").value=userData.bio||"";$("#editUsername").value=userData.username||""}
 async function loadOwnProfileGrid(){const grid=$("#profileGrid");if(!grid||!user)return;grid.innerHTML='<div class="empty">Loading your posts and reels…</div>';try{const [ps,rs]=await Promise.all([getDocs(query(collection(db,"posts"),where("uid","==",user.uid),limit(60))),getDocs(query(collection(db,"reels"),where("uid","==",user.uid),limit(60)))]);const items=[...ps.docs.map(d=>({type:"Post",...d.data()})),...rs.docs.map(d=>({type:"Reel",...d.data()}))];grid.innerHTML="";if(!items.length){grid.innerHTML='<div class="empty">You have not shared anything yet.</div>';return;}items.forEach(x=>{const t=document.createElement("div");t.className="tile profile-tile";if(x.imageURL){const im=document.createElement("img");im.src=x.imageURL;t.append(im)}else if(x.videoURL){const v=document.createElement("video");v.src=x.videoURL;v.muted=true;t.append(v)}else t.textContent=(x.caption||x.type).slice(0,35);const tag=document.createElement("small");tag.textContent=x.type==="Reel"?"▶ Reel":"▣ Post";t.append(tag);grid.append(t)});}catch(e){grid.innerHTML='<div class="empty">Could not load your posts and reels.</div>';console.error(e)}}
 async function openUserProfile(person){
- if(!person?.uid)return toast("Profile not available.");
- const profileUid=person.uid;
- if(profileUid===user.uid){go("profile");return;}
- let profile=allUsers.find(x=>x.uid===profileUid)||null;
- if(!profile){
-  try{
-   const profileSnap=await getDoc(doc(db,"publicProfiles",profileUid));
-   if(profileSnap.exists())profile={uid:profileUid,...profileSnap.data()};
-  }catch(error){console.error("Profile lookup failed:",error);}
+ const uid=person&&person.uid;
+ if(!uid){toast("Is member ki profile ID nahi mili.");return;}
+ if(!user){toast("Profile dekhne ke liye sign in karo.");return;}
+ if(uid===user.uid){go("profile");return;}
+ // Show the profile page immediately; never wait for Firestore before navigation.
+ go("userprofile");
+ viewingProfile={...(person||{}),uid};
+ $("#otherName").textContent=(person&&person.displayName)||"Loading profile…";
+ $("#otherBio").textContent="";
+ $("#otherPostCount").textContent="…";
+ $("#otherFollowerCount").textContent="…";
+ $("#otherFollowingCount").textContent="…";
+ $("#otherProfileGrid").innerHTML='<div class="empty">Loading member profile…</div>';
+ const cached=allUsers.find(x=>x.uid===uid);
+ let profile={...(cached||{}),...(person||{}),uid};
+ try{
+  const snap=await getDoc(doc(db,"publicProfiles",uid));
+  if(snap.exists())profile={...profile,...snap.data(),uid};
+ }catch(error){
+  console.error("Could not read public profile:",error);
+  toast("Profile data permission error. Firestore publicProfiles read rule check karo.");
  }
- profile={...(profile||{}),...person,uid:profileUid};
-
- viewingProfile=profile;go("userprofile");
- setAvatar($("#otherAvatar"),profile.displayName,profile.photoURL);
- $("#otherName").textContent=profile.displayName||"Member";$("#otherEmail").textContent="";$("#otherBio").textContent=profile.bio||"";
- $("#otherFollowerCount").textContent=(profile.followers||[]).length;$("#otherFollowingCount").textContent=(profile.following||[]).length;$("#otherShowFollowers").onclick=()=>showPeopleList("followers",profile);$("#otherShowFollowing").onclick=()=>showPeopleList("following",profile);
- const followBtn=$("#otherFollowBtn"),following=(userData.following||[]).includes(profile.uid);followBtn.textContent=following?"Following":"Follow";followBtn.classList.toggle("following",following);
- followBtn.onclick=()=>toggleFollow(profile.uid,followBtn);
+ viewingProfile=profile;
+ setAvatar($("#otherAvatar"),profile.displayName||"Member",profile.photoURL||"");
+ $("#otherName").textContent=profile.displayName||profile.username||"Member";
+ $("#otherEmail").textContent="";
+ $("#otherBio").textContent=profile.bio||"";
+ $("#otherFollowerCount").textContent=(profile.followers||[]).length;
+ $("#otherFollowingCount").textContent=(profile.following||[]).length;
+ $("#otherShowFollowers").onclick=()=>showPeopleList("followers",profile);
+ $("#otherShowFollowing").onclick=()=>showPeopleList("following",profile);
+ const followBtn=$("#otherFollowBtn"),following=(userData.following||[]).includes(uid);
+ followBtn.textContent=following?"Following":"Follow";
+ followBtn.classList.toggle("following",following);
+ followBtn.onclick=()=>toggleFollow(uid,followBtn);
  $("#otherMessageBtn").onclick=()=>{go("messages");selectChat(profile);};
-  const grid=$("#otherProfileGrid");grid.innerHTML='<div class="empty">Loading posts…</div>';
- try{const [ps,rs]=await Promise.all([getDocs(query(collection(db,"posts"),where("uid","==",profile.uid),limit(60))),getDocs(query(collection(db,"reels"),where("uid","==",profile.uid),limit(60)))]);const items=[...ps.docs.map(d=>({type:"Post",...d.data()})),...rs.docs.map(d=>({type:"Reel",...d.data()}))];$("#otherPostCount").textContent=items.length;grid.innerHTML="";if(!items.length){grid.innerHTML='<div class="empty">No posts yet.</div>';return;}items.forEach(x=>{const t=document.createElement("div");t.className="tile profile-tile";if(x.imageURL){const im=document.createElement("img");im.src=x.imageURL;t.append(im)}else if(x.videoURL){const v=document.createElement("video");v.src=x.videoURL;v.muted=true;t.append(v)}else t.textContent=(x.caption||x.type).slice(0,35);const tag=document.createElement("small");tag.textContent=x.type==="Reel"?"▶ Reel":"▣ Post";t.append(tag);grid.append(t)});}catch(e){grid.innerHTML='<div class="empty">Could not load posts.</div>';console.error(e)}
+ const grid=$("#otherProfileGrid");
+ try{
+  const [ps,rs]=await Promise.all([
+   getDocs(query(collection(db,"posts"),where("uid","==",uid),limit(60))),
+   getDocs(query(collection(db,"reels"),where("uid","==",uid),limit(60)))
+  ]);
+  const items=[...ps.docs.map(d=>({type:"Post",...d.data()})),...rs.docs.map(d=>({type:"Reel",...d.data()}))];
+  $("#otherPostCount").textContent=items.length;
+  grid.innerHTML="";
+  if(!items.length){grid.innerHTML='<div class="empty">No posts yet.</div>';return;}
+  items.forEach(x=>{
+   const tile=document.createElement("div");tile.className="tile profile-tile";
+   if(x.imageURL){const img=document.createElement("img");img.src=x.imageURL;tile.append(img);}
+   else if(x.videoURL){const video=document.createElement("video");video.src=x.videoURL;video.muted=true;tile.append(video);}
+   else tile.textContent=(x.caption||x.type).slice(0,35);
+   const tag=document.createElement("small");tag.textContent=x.type==="Reel"?"▶ Reel":"▣ Post";tile.append(tag);grid.append(tile);
+  });
+ }catch(error){
+  console.error("Could not load member posts/reels:",error);
+  grid.innerHTML='<div class="empty">Profile khul gaya, lekin posts load nahi hue. Firestore posts/reels read rules check karo.</div>';
+ }
 }
 $("#backFromUserProfile").onclick=()=>go("explore");
 $("#editProfile").onclick=()=>openModal("editModal");
@@ -312,7 +348,7 @@ $("#markAllNotificationsRead").onclick=async()=>{
 function startLiveData(){
  if(unsubPosts)unsubPosts();if(unsubUsers)unsubUsers();if(unsubStories)unsubStories();if(unsubReels)unsubReels();startNotifications();
  unsubPosts=onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60)),snap=>{const feed=$("#feed");feed.innerHTML="";if(snap.empty){feed.innerHTML='<div class="empty">No posts yet. Be the first to share something!</div>';return;}snap.forEach(d=>renderPost(d.id,d.data(),feed));},e=>{console.error(e);$("#feed").innerHTML='<div class="empty">Could not load posts: '+safeText(e.message)+'</div>'});
- unsubUsers=onSnapshot(collection(db,"publicProfiles"),snap=>{allUsers=snap.docs.map(d=>({uid:d.id,...d.data()}));renderPeople();});
+ unsubUsers=onSnapshot(collection(db,"publicProfiles"),snap=>{allUsers=snap.docs.map(d=>({uid:d.id,...d.data()}));renderPeople();},error=>{console.error("Public profile list read failed:",error);allUsers=[];renderPeople();toast("Other profiles load nahi ho rahe: Firestore publicProfiles read permission check karo.");});
  unsubStories=onSnapshot(query(collection(db,"stories"),orderBy("createdAt","desc"),limit(100)),snap=>renderStories(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
  unsubReels=onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)),snap=>renderReels(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
 }
