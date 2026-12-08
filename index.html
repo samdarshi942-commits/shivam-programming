@@ -925,6 +925,8 @@ $("#receiveCallBtn").onclick=async()=>{
   peer.onicecandidate=e=>{if(e.candidate)addDoc(collection(db,"calls",callRef.id,"calleeCandidates"),e.candidate.toJSON()).catch(err=>console.warn(err));};
   const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await updateDoc(callRef,{answer:{type:answer.type,sdp:answer.sdp},status:"accepted"});
   const q=query(collection(db,"calls",callRef.id,"callerCandidates"));unsubRemoteCandidates=onSnapshot(q,s=>s.docChanges().forEach(ch=>{if(ch.type==="added")queueOrAddRemoteCandidate(ch.doc.data())}));
+  // The callee must also watch the call document so the other phone ending the call closes this screen immediately.
+  unsubCallDoc=onSnapshot(callRef,snap=>{const state=snap.data()?.status;if(["ended","rejected","busy"].includes(state))endLiveCall(false);},err=>{console.warn("Call end listener:",err);endLiveCall(false)});
   showCallScreen(mode,allUsers.find(x=>x.uid===d.caller)?.displayName||"Member");setCallStatus("Connecting…");
  }catch(e){console.error(e);toast("Could not receive call: "+(e.message||e));await endLiveCall(false);}
  incomingCallRef=null;incomingCallData=null;
