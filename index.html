@@ -178,7 +178,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 <div class="overlay" id="storyViewer"><div class="modal"><div class="modalhead"><h3>Story</h3><button class="close" data-close>×</button></div><div id="storyViewerContent"></div></div></div>
 <div class="overlay" id="reelModal"><div class="modal"><div class="modalhead"><h3>Upload a Reel</h3><button class="close" data-close>×</button></div><label class="subtle">VIDEO (UP TO 100 MB)</label><input class="field" id="reelFile" type="file" accept="video/*"><label class="subtle">CAPTION</label><textarea class="field" id="reelCaption" rows="3" placeholder="Write a caption..."></textarea><button class="primary" id="publishReelBtn">Publish Reel</button></div></div>
 <div class="overlay" id="incomingCallModal"><div class="modal"><div class="modalhead"><h3 id="incomingCallTitle">📞 Incoming call</h3></div><p id="incomingCallerName">Someone is calling you</p><div style="display:flex;gap:10px"><button class="primary" id="receiveCallBtn">Accept</button><button class="secondary" id="rejectCallBtn">Decline</button></div></div></div>
- <div class="overlay" id="liveCallModal"><div class="modal live-call-modal"><div class="modalhead"><div><h3 id="liveCallTitle">Live call</h3><div class="subtle" id="liveCallStatus">Connecting…</div></div><button class="close" type="button" id="callCloseBtn" aria-label="End call">×</button></div><div class="call-video-stage"><video id="remoteCallVideo" autoplay playsinline></video><video id="localCallVideo" autoplay muted playsinline></video><div id="callAudioAvatar">☎</div></div><audio id="remoteCallAudio" autoplay></audio><div class="call-controls"><button type="button" id="toggleMicBtn">🎙 Mute mic</button><button type="button" id="toggleCameraBtn">📷 Turn camera off</button><button type="button" class="call-end-btn" id="endLiveCallBtn">End call</button></div></div></div>
+ <div class="overlay" id="liveCallModal"><div class="modal live-call-modal"><div class="modalhead"><div><h3 id="liveCallTitle">Live call</h3><div class="subtle" id="liveCallStatus">Connecting…</div></div><button class="close" type="button" id="callCloseBtn" aria-label="End call">×</button></div><div class="call-video-stage"><video id="remoteCallVideo" autoplay playsinline></video><video id="localCallVideo" autoplay muted playsinline></video><div id="callAudioAvatar">☎</div></div><audio id="remoteCallAudio" autoplay></audio><div class="call-controls"><button type="button" id="enableCallSoundBtn">🔊 Enable sound</button><button type="button" id="toggleMicBtn">🎙 Mute mic</button><button type="button" id="toggleCameraBtn">📷 Turn camera off</button><button type="button" class="call-end-btn" id="endLiveCallBtn">End call</button></div></div></div>
 <div class="overlay" id="notificationsModal"><div class="modal"><div class="modalhead"><h3>🔔 Notifications</h3><button type="button" class="secondary" id="markAllNotificationsRead" style="width:auto;margin:0">Mark all read</button><button type="button" class="close" data-close aria-label="Close">×</button></div><div id="notificationsList"><div class="empty">Loading notifications…</div></div></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
@@ -855,8 +855,30 @@ function queueOrAddRemoteCandidate(candidate){if(!peer||!peer.remoteDescription)
 async function flushRemoteCandidates(){if(!peer||!peer.remoteDescription)return;const pending=queuedRemoteCandidates.splice(0);for(const candidate of pending){try{await peer.addIceCandidate(new RTCIceCandidate(candidate))}catch(e){console.warn("ICE candidate:",e)}}}
 function attachCallMedia(mode){
  const remoteVideo=$("#remoteCallVideo"),remoteAudio=$("#remoteCallAudio");
- peer.ontrack=e=>{const stream=e.streams&&e.streams[0];if(!stream)return;if(mode==="video"){remoteVideo.srcObject=stream;remoteVideo.hidden=false;remoteAudio.srcObject=null;remoteVideo.play().catch(()=>{});$("#callAudioAvatar").hidden=true;}else{remoteAudio.srcObject=stream;remoteAudio.play().catch(()=>{});}setCallStatus("Connected");};
- peer.onconnectionstatechange=()=>{if(!peer)return;if(peer.connectionState==="connected")setCallStatus("Connected");else if(["disconnected","failed"].includes(peer.connectionState))setCallStatus("Connection interrupted. Trying to reconnect…");else if(peer.connectionState==="connecting")setCallStatus("Connecting…");};
+ // Play sound through a dedicated audio element. The video element is muted
+ // to prevent duplicate/echo audio while still showing the other caller.
+ remoteVideo.muted=true;remoteAudio.muted=false;remoteAudio.volume=1;
+ peer.ontrack=e=>{
+  const stream=e.streams&&e.streams[0];if(!stream)return;
+  remoteAudio.srcObject=stream;
+  remoteAudio.play().then(()=>setCallStatus("Connected · Sound on")).catch(err=>{
+   console.warn("Remote audio autoplay was blocked:",err);
+   setCallStatus("Connected · Tap Enable sound");
+  });
+  if(mode==="video"){
+   remoteVideo.srcObject=stream;remoteVideo.hidden=false;
+   remoteVideo.play().catch(()=>{});
+   $("#callAudioAvatar").hidden=true;
+  }else{
+   remoteVideo.srcObject=null;
+  }
+ };
+ peer.onconnectionstatechange=()=>{
+  if(!peer)return;
+  if(peer.connectionState==="connected")setCallStatus("Connected");
+  else if(["disconnected","failed"].includes(peer.connectionState))setCallStatus("Connection interrupted. Trying to reconnect…");
+  else if(peer.connectionState==="connecting")setCallStatus("Connecting…");
+ };
 }
 async function createCallPeer(mode){
  peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
@@ -905,11 +927,12 @@ async function endLiveCall(update=true){
  const callId=activeCallId;try{if(update&&callId)await updateDoc(doc(db,"calls",callId),{status:"ended"});}catch(e){console.warn("Could not signal call end:",e)}
  stopCallListeners();if(peer){try{peer.ontrack=null;peer.close()}catch(_){}peer=null;}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
- const remote=$("#remoteCallVideo"),local=$("#localCallVideo"),audio=$("#remoteCallAudio");if(remote){remote.pause();remote.srcObject=null;}if(local){local.pause();local.srcObject=null;}if(audio){audio.pause();audio.srcObject=null;}
+ const remote=$("#remoteCallVideo"),local=$("#localCallVideo"),audio=$("#remoteCallAudio");if(remote){remote.pause();remote.srcObject=null;}if(local){local.pause();local.srcObject=null;}if(audio){audio.pause();audio.srcObject=null;audio.muted=false;audio.volume=1;}if(remote){remote.muted=true;}
  queuedRemoteCandidates=[];activeCallId=null;activeCallMode="audio";$("#liveCallModal").classList.remove("show");$("#incomingCallModal").classList.remove("show");
 }
 async function endVoiceCall(update=true){return endLiveCall(update)}
 $("#endLiveCallBtn").onclick=()=>endLiveCall(true);$("#callCloseBtn").onclick=()=>endLiveCall(true);
+$("#enableCallSoundBtn").onclick=async()=>{const audio=$("#remoteCallAudio");try{audio.muted=false;audio.volume=1;await audio.play();setCallStatus("Connected · Sound on");$("#enableCallSoundBtn").textContent="🔊 Sound on";}catch(e){console.warn(e);toast("Sound is still blocked. Check device volume and browser permissions.");}};
 $("#toggleMicBtn").onclick=()=>{if(!localStream)return;const track=localStream.getAudioTracks()[0];if(!track)return;track.enabled=!track.enabled;$("#toggleMicBtn").textContent=track.enabled?"🎙 Mute mic":"🔇 Unmute mic";};
 $("#toggleCameraBtn").onclick=()=>{if(!localStream)return;const track=localStream.getVideoTracks()[0];if(!track)return;track.enabled=!track.enabled;$("#toggleCameraBtn").textContent=track.enabled?"📷 Turn camera off":"📷 Turn camera on";};
 
