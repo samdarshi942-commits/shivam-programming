@@ -11,6 +11,16 @@
 @media(max-width:1050px){.app{grid-template-columns:210px minmax(0,1fr)}.rightcol{display:none}}
 @media(max-width:700px){.app{display:block;padding:15px 13px 80px}.sidebar{display:none}.mobilebrand{display:block}.topbar{margin-bottom:16px}.search{width:55%}.chatlayout{grid-template-columns:1fr;min-height:550px}.chatlist{display:block;border-right:0;border-bottom:1px solid var(--line);max-height:190px;overflow:auto}.chatwindow{min-height:420px}.profilehero{align-items:flex-start}.profilehero .avatar{width:70px;height:70px}.stats{gap:13px}.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#111622f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 4px;z-index:5}.bottomnav button{background:none;font-size:21px}.bottomnav button.active{color:#ad9eff}}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(480px,100%);display:grid;gap:14px;position:relative}.modal textarea{min-height:90px;background:#0d111b;color:white;border:1px solid var(--line);border-radius:12px;padding:12px}.modal input{max-width:100%}.close{position:absolute;right:14px;top:10px;background:none;font-size:24px}.overlay.show{z-index:30}.story{border:0}.story-media{max-width:100%;max-height:70vh}.story-music-results{display:grid;gap:8px;max-height:220px;overflow:auto}.story-track{display:flex;align-items:center;gap:9px;background:#0d111b;border:1px solid var(--line);border-radius:12px;padding:8px}.story-track img{width:42px;height:42px;object-fit:cover;border-radius:8px}.story-track button{background:#7565d8;padding:7px 10px;border-radius:9px}.story-track .track-info{min-width:0;flex:1}.story-track .track-info b,.story-track .track-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.comment-list{margin-top:8px;display:grid;gap:5px;font-size:13px}.reel-video{width:100%;max-height:72vh;background:#000;border-radius:16px}.call-btn{margin-left:auto;background:#292342;padding:8px 12px;border-radius:10px;color:white}.follow-btn{background:#7565d8;padding:7px 12px;border-radius:10px;color:white}.follow-btn.following{background:#30364a}.posthead .follow-btn{margin-left:auto}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.dp-upload{display:inline-flex;align-items:center;gap:6px;background:#292342;padding:8px 12px;border-radius:10px;color:white;cursor:pointer;font-size:13px}.reel-actions{display:flex;gap:15px;padding:8px 4px}.reel-actions button{background:none;color:inherit;font-size:16px}.reel-comment-box{display:flex;gap:8px;margin-top:8px}.reel-comment-box input{flex:1;min-width:0;background:#0d111b;border:1px solid var(--line);border-radius:10px;padding:9px;color:white}.reel-comments{display:grid;gap:5px;font-size:13px;margin-top:8px}.profile-actions button{background:#292342;padding:9px 13px;border-radius:10px}.other-profile-actions{margin:12px 0 0;justify-content:flex-start}.other-profile-actions button{min-width:118px;padding:9px 18px;font-weight:750}.other-profile-actions .profile-follow-btn{background:#287cff;color:#fff}.other-profile-actions .profile-follow-btn.following{background:#414653;color:#fff}.other-profile-actions .profile-message-btn{background:#292f40;color:#fff}.profile-tile{position:relative;cursor:pointer}.profile-tile small{position:absolute;bottom:7px;left:7px;background:#090b12c9;padding:3px 7px;border-radius:7px;font-size:11px}@media(max-width:700px){.modal{padding:20px}}
+.live-call-modal{width:min(760px,calc(100vw - 24px));padding:16px}
+.call-video-stage{height:min(62vh,520px);min-height:260px;position:relative;overflow:hidden;background:#05070c;border:1px solid var(--line);border-radius:16px;display:grid;place-items:center}
+#remoteCallVideo{width:100%;height:100%;object-fit:contain;background:#05070c}
+#localCallVideo{position:absolute;right:12px;bottom:12px;width:clamp(92px,22%,180px);aspect-ratio:3/4;object-fit:cover;background:#171b28;border:2px solid #ffffffb0;border-radius:13px;transform:scaleX(-1)}
+#callAudioAvatar{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;color:#d8d2ff;pointer-events:none}
+.call-controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding-top:12px}
+.call-controls button{background:#30364a;border-radius:999px;padding:11px 15px;font-size:13px;font-weight:700}
+.call-controls .call-end-btn{background:#d93458;color:#fff}
+#remoteCallAudio{display:none}
+@media(max-width:520px){.live-call-modal{padding:12px}.call-video-stage{height:58vh;min-height:230px}.call-controls{gap:6px}.call-controls button{padding:10px 11px;font-size:12px}}
 /* Compact Instagram-style Create chooser; upload forms retain their existing behavior. */
 .create-picker-modal{width:min(360px,calc(100vw - 32px));padding:20px;gap:12px}
 .create-picker-modal .modalhead{margin:0 0 4px;align-items:flex-start}
@@ -167,7 +177,8 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 <div class="overlay" id="storyModal"><div class="modal"><div class="modalhead"><h3>Add a story</h3><button class="close" data-close>×</button></div><label class="subtle">PHOTO OR VIDEO (UP TO 50 MB)</label><input class="field" id="storyFile" type="file" accept="image/*,video/*"><label class="subtle">ADD MUSIC (UP TO 60 SECONDS)</label><input class="field" id="storyMusicSearch" type="search" placeholder="Search song or artist..."><button class="secondary" type="button" id="storyMusicSearchBtn">⌕ Search songs</button><div id="storyMusicResults" class="story-music-results"><div class="subtle">Search Jamendo music and select a track.</div></div><div id="storyMusicSelected" class="subtle">No song selected</div><button class="primary" id="publishStoryBtn">Share story</button></div></div>
 <div class="overlay" id="storyViewer"><div class="modal"><div class="modalhead"><h3>Story</h3><button class="close" data-close>×</button></div><div id="storyViewerContent"></div></div></div>
 <div class="overlay" id="reelModal"><div class="modal"><div class="modalhead"><h3>Upload a Reel</h3><button class="close" data-close>×</button></div><label class="subtle">VIDEO (UP TO 100 MB)</label><input class="field" id="reelFile" type="file" accept="video/*"><label class="subtle">CAPTION</label><textarea class="field" id="reelCaption" rows="3" placeholder="Write a caption..."></textarea><button class="primary" id="publishReelBtn">Publish Reel</button></div></div>
-<div class="overlay" id="incomingCallModal"><div class="modal"><h3>📞 Incoming voice call</h3><p id="incomingCallerName">Someone is calling you</p><div style="display:flex;gap:10px"><button class="primary" id="receiveCallBtn">Receive</button><button class="secondary" id="rejectCallBtn">Reject</button></div></div></div>
+<div class="overlay" id="incomingCallModal"><div class="modal"><div class="modalhead"><h3 id="incomingCallTitle">📞 Incoming call</h3></div><p id="incomingCallerName">Someone is calling you</p><div style="display:flex;gap:10px"><button class="primary" id="receiveCallBtn">Accept</button><button class="secondary" id="rejectCallBtn">Decline</button></div></div></div>
+ <div class="overlay" id="liveCallModal"><div class="modal live-call-modal"><div class="modalhead"><div><h3 id="liveCallTitle">Live call</h3><div class="subtle" id="liveCallStatus">Connecting…</div></div><button class="close" type="button" id="callCloseBtn" aria-label="End call">×</button></div><div class="call-video-stage"><video id="remoteCallVideo" autoplay playsinline></video><video id="localCallVideo" autoplay muted playsinline></video><div id="callAudioAvatar">☎</div></div><audio id="remoteCallAudio" autoplay></audio><div class="call-controls"><button type="button" id="toggleMicBtn">🎙 Mute mic</button><button type="button" id="toggleCameraBtn">📷 Turn camera off</button><button type="button" class="call-end-btn" id="endLiveCallBtn">End call</button></div></div></div>
 <div class="overlay" id="notificationsModal"><div class="modal"><div class="modalhead"><h3>🔔 Notifications</h3><button type="button" class="secondary" id="markAllNotificationsRead" style="width:auto;margin:0">Mark all read</button><button type="button" class="close" data-close aria-label="Close">×</button></div><div id="notificationsList"><div class="empty">Loading notifications…</div></div></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
@@ -191,7 +202,7 @@ const configured = !Object.values(firebaseConfig).some(v => String(v).includes("
 const JAMENDO_CLIENT_ID = "fe841a4c";
 let selectedStorySong = null;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-let app,auth,db,user=null,userData={},authMode="login",activeChatUser=null,unsubPosts=null,unsubUsers=null,unsubMessages=null,unsubChatList=null,allUsers=[],unsubStories=null,unsubReels=null,unsubCall=null,unsubNotifications=null,notificationItems=[],peer=null,localStream=null,activeCallId=null,incomingCallRef=null,incomingCallData=null,viewingProfile=null;
+let app,auth,db,user=null,userData={},authMode="login",activeChatUser=null,unsubPosts=null,unsubUsers=null,unsubMessages=null,unsubChatList=null,allUsers=[],unsubStories=null,unsubReels=null,unsubCall=null,unsubIncomingCalls=null,unsubCallDoc=null,unsubRemoteCandidates=null,unsubLocalCandidates=null,unsubNotifications=null,notificationItems=[],peer=null,localStream=null,activeCallId=null,activeCallMode="audio",incomingCallRef=null,incomingCallData=null,viewingProfile=null,queuedRemoteCandidates=[];
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 // Cloudinary unsigned upload configuration
 const CLOUDINARY_CLOUD_NAME = "kihlzglo";
@@ -721,8 +732,11 @@ async function selectChat(person){
  info.innerHTML=`<b>${safeText(person.displayName||"Member")}</b><div class="subtle">Direct conversation</div>`;
  head.append(av,info);
  const callBtn=document.createElement("button");
- callBtn.className="call-btn";callBtn.textContent="☎ Voice call";
+ callBtn.className="call-btn";callBtn.textContent="☎ Voice";callBtn.type="button";
  callBtn.onclick=startVoiceCall;head.append(callBtn);
+ const videoCallBtn=document.createElement("button");
+ videoCallBtn.className="call-btn";videoCallBtn.textContent="▣ Video";videoCallBtn.type="button";
+ videoCallBtn.onclick=startVideoCall;head.append(videoCallBtn);
  const endBtn=document.createElement("button");
  endBtn.className="call-btn";endBtn.textContent="End call";
  endBtn.onclick=()=>endVoiceCall(true);head.append(endBtn);
@@ -829,113 +843,75 @@ $("#showFollowing").onclick=()=>showPeopleList("following",userData);
 $("#otherShowFollowers").onclick=()=>showPeopleList("followers",viewingProfile);
 $("#otherShowFollowing").onclick=()=>showPeopleList("following",viewingProfile);
 
-// Voice calling using WebRTC.
-async function startVoiceCall(){
- if(!activeChatUser)return toast("Select a person first.");
- if(!navigator.mediaDevices?.getUserMedia)return toast("Voice calls need HTTPS and microphone permission.");
- try{
-  localStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  peer=new RTCPeerConnection({
-   iceServers:[{urls:"stun:stun.l.google.com:19302"}]
-  });
-  localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
-  peer.ontrack=e=>{
-   let audio=document.getElementById("remoteCallAudio");
-   if(!audio){audio=document.createElement("audio");audio.id="remoteCallAudio";audio.autoplay=true;document.body.append(audio);}
-   audio.srcObject=e.streams[0];
-  };
-  const callRef=doc(collection(db,"calls"));
-  activeCallId=callRef.id;
-  const offer=await peer.createOffer();
-  await peer.setLocalDescription(offer);
-  await setDoc(callRef,{
-   caller:user.uid,callee:activeChatUser.uid,
-   offer:{type:offer.type,sdp:offer.sdp},
-   status:"ringing",createdAt:serverTimestamp()
-  });
-  peer.onicecandidate=e=>{
-   if(e.candidate)addDoc(collection(db,"calls",callRef.id,"callerCandidates"),e.candidate.toJSON());
-  };
-  unsubCall=onSnapshot(callRef,async snap=>{
-   const d=snap.data();
-   if(!d)return;
-   if(d.status==="accepted"&&d.answer&&!peer.currentRemoteDescription){
-    await peer.setRemoteDescription(new RTCSessionDescription(d.answer));
-    const q=query(collection(db,"calls",callRef.id,"calleeCandidates"));
-    onSnapshot(q,ss=>ss.forEach(c=>peer.addIceCandidate(new RTCIceCandidate(c.data())).catch(()=>{})));
-    toast("Call connected.");
-   }
-   if(d.status==="ended")endVoiceCall(false);
-  });
-  toast("Calling "+(activeChatUser.displayName||"user")+"…");
- }catch(e){console.error(e);toast("Call error: "+e.message);await endVoiceCall(false);}
+// WebRTC audio/video calling with Firestore signaling.
+function setCallStatus(message){const el=$("#liveCallStatus");if(el)el.textContent=message;}
+function showCallScreen(mode,personName){
+ activeCallMode=mode;$("#liveCallTitle").textContent=(mode==="video"?"Video call":"Voice call")+(personName?" · "+personName:"");
+ $("#remoteCallVideo").hidden=mode!=="video";$("#localCallVideo").hidden=mode!=="video";$("#callAudioAvatar").hidden=mode==="video";
+ $("#toggleCameraBtn").hidden=mode!=="video";$("#toggleMicBtn").textContent="🎙 Mute mic";$("#toggleCameraBtn").textContent="📷 Turn camera off";openModal("liveCallModal");
 }
-
+function stopCallListeners(){[unsubCallDoc,unsubRemoteCandidates,unsubLocalCandidates].forEach(fn=>{if(typeof fn==="function")try{fn()}catch(_){}});unsubCallDoc=unsubRemoteCandidates=unsubLocalCandidates=null;}
+function queueOrAddRemoteCandidate(candidate){if(!peer||!peer.remoteDescription){queuedRemoteCandidates.push(candidate);return;}peer.addIceCandidate(new RTCIceCandidate(candidate)).catch(e=>console.warn("ICE candidate:",e));}
+async function flushRemoteCandidates(){if(!peer||!peer.remoteDescription)return;const pending=queuedRemoteCandidates.splice(0);for(const candidate of pending){try{await peer.addIceCandidate(new RTCIceCandidate(candidate))}catch(e){console.warn("ICE candidate:",e)}}}
+function attachCallMedia(mode){
+ const remoteVideo=$("#remoteCallVideo"),remoteAudio=$("#remoteCallAudio");
+ peer.ontrack=e=>{const stream=e.streams&&e.streams[0];if(!stream)return;if(mode==="video"){remoteVideo.srcObject=stream;remoteVideo.hidden=false;remoteAudio.srcObject=null;remoteVideo.play().catch(()=>{});$("#callAudioAvatar").hidden=true;}else{remoteAudio.srcObject=stream;remoteAudio.play().catch(()=>{});}setCallStatus("Connected");};
+ peer.onconnectionstatechange=()=>{if(!peer)return;if(peer.connectionState==="connected")setCallStatus("Connected");else if(["disconnected","failed"].includes(peer.connectionState))setCallStatus("Connection interrupted. Trying to reconnect…");else if(peer.connectionState==="connecting")setCallStatus("Connecting…");};
+}
+async function createCallPeer(mode){
+ peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+ localStream=await navigator.mediaDevices.getUserMedia(mode==="video"?{audio:true,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}}:{audio:true});
+ if(mode==="video"){$("#localCallVideo").srcObject=localStream;$("#localCallVideo").play().catch(()=>{});}
+ localStream.getTracks().forEach(track=>peer.addTrack(track,localStream));attachCallMedia(mode);
+}
+async function startVoiceCall(){return startLiveCall("audio")}
+async function startVideoCall(){return startLiveCall("video")}
+async function startLiveCall(mode){
+ if(!activeChatUser)return toast("Select a person first.");if(peer||activeCallId)return toast("A call is already active.");
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)return toast("Calls need a supported browser, HTTPS and camera/microphone permission.");
+ try{
+  await createCallPeer(mode);const callRef=doc(collection(db,"calls"));activeCallId=callRef.id;activeCallMode=mode;queuedRemoteCandidates=[];
+  peer.onicecandidate=e=>{if(e.candidate)addDoc(collection(db,"calls",callRef.id,"callerCandidates"),e.candidate.toJSON()).catch(err=>console.warn(err));};
+  const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+  await setDoc(callRef,{caller:user.uid,callee:activeChatUser.uid,mediaType:mode,offer:{type:offer.type,sdp:offer.sdp},status:"ringing",createdAt:serverTimestamp()});
+  showCallScreen(mode,activeChatUser.displayName||"Member");setCallStatus("Calling "+(activeChatUser.displayName||"member")+"…");
+  unsubCallDoc=onSnapshot(callRef,async snap=>{const d=snap.data();if(!d)return;
+   if(d.status==="accepted"&&d.answer&&!peer?.currentRemoteDescription){try{await peer.setRemoteDescription(new RTCSessionDescription(d.answer));await flushRemoteCandidates();const q=query(collection(db,"calls",callRef.id,"calleeCandidates"));unsubRemoteCandidates=onSnapshot(q,ss=>ss.docChanges().forEach(ch=>{if(ch.type==="added")queueOrAddRemoteCandidate(ch.doc.data())}));setCallStatus("Connected");}catch(err){console.error(err);toast("Call connection error: "+err.message);endLiveCall(true);}}
+   if(["ended","rejected","busy"].includes(d.status))endLiveCall(false);
+  },err=>{console.error(err);toast("Call signal error: "+err.message);endLiveCall(false)});
+ }catch(e){console.error(e);toast("Could not start call: "+(e.message||e));await endLiveCall(false);}
+}
 function listenIncomingCalls(){
- const q=query(collection(db,"calls"),
-  where("callee","==",user.uid),where("status","==","ringing"));
- unsubCall=onSnapshot(q,s=>{
-  s.docChanges().forEach(change=>{
-   if(change.type!=="added")return;
-   incomingCallRef=change.doc.ref;
-   incomingCallData=change.doc.data();
-   const caller=allUsers.find(x=>x.uid===incomingCallData.caller);
-   $("#incomingCallerName").textContent=(caller?.displayName||"Someone")+" is calling you.";
-   openModal("incomingCallModal");
-  });
- },e=>console.warn("Incoming call listener:",e));
+ if(unsubIncomingCalls)unsubIncomingCalls();const q=query(collection(db,"calls"),where("callee","==",user.uid),where("status","==","ringing"));
+ unsubIncomingCalls=onSnapshot(q,s=>{s.docChanges().forEach(change=>{if(change.type!=="added")return;if(peer||activeCallId){updateDoc(change.doc.ref,{status:"busy"}).catch(()=>{});return;}
+  incomingCallRef=change.doc.ref;incomingCallData=change.doc.data();const caller=allUsers.find(x=>x.uid===incomingCallData.caller);const mode=incomingCallData.mediaType==="video"?"video":"audio";
+  $("#incomingCallTitle").textContent=mode==="video"?"▣ Incoming video call":"☎ Incoming voice call";$("#incomingCallerName").textContent=(caller?.displayName||"Someone")+" is calling you.";openModal("incomingCallModal");
+ });},e=>console.warn("Incoming call listener:",e));
 }
-
 $("#receiveCallBtn").onclick=async()=>{
- if(!incomingCallRef||!incomingCallData)return;
- const callRef=incomingCallRef,d=incomingCallData;
- closeModals();
+ if(!incomingCallRef||!incomingCallData)return;const callRef=incomingCallRef,d=incomingCallData,mode=d.mediaType==="video"?"video":"audio";closeModals();
  try{
-  activeCallId=callRef.id;
-  localStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  peer=new RTCPeerConnection({
-   iceServers:[{urls:"stun:stun.l.google.com:19302"}]
-  });
-  localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
-  peer.ontrack=e=>{
-   let audio=document.getElementById("remoteCallAudio");
-   if(!audio){audio=document.createElement("audio");audio.id="remoteCallAudio";audio.autoplay=true;document.body.append(audio);}
-   audio.srcObject=e.streams[0];
-  };
-  await peer.setRemoteDescription(new RTCSessionDescription(d.offer));
-  const answer=await peer.createAnswer();
-  await peer.setLocalDescription(answer);
-  await updateDoc(callRef,{
-   answer:{type:answer.type,sdp:answer.sdp},status:"accepted"
-  });
-  peer.onicecandidate=e=>{
-   if(e.candidate)addDoc(collection(db,"calls",activeCallId,"calleeCandidates"),e.candidate.toJSON());
-  };
-  const q=query(collection(db,"calls",activeCallId,"callerCandidates"));
-  onSnapshot(q,s=>s.forEach(c=>peer.addIceCandidate(new RTCIceCandidate(c.data())).catch(()=>{})));
-  toast("Call connected.");
- }catch(e){console.error(e);toast("Could not receive call: "+e.message);await endVoiceCall(false);}
+  activeCallId=callRef.id;activeCallMode=mode;queuedRemoteCandidates=[];await createCallPeer(mode);
+  await peer.setRemoteDescription(new RTCSessionDescription(d.offer));await flushRemoteCandidates();
+  peer.onicecandidate=e=>{if(e.candidate)addDoc(collection(db,"calls",callRef.id,"calleeCandidates"),e.candidate.toJSON()).catch(err=>console.warn(err));};
+  const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await updateDoc(callRef,{answer:{type:answer.type,sdp:answer.sdp},status:"accepted"});
+  const q=query(collection(db,"calls",callRef.id,"callerCandidates"));unsubRemoteCandidates=onSnapshot(q,s=>s.docChanges().forEach(ch=>{if(ch.type==="added")queueOrAddRemoteCandidate(ch.doc.data())}));
+  showCallScreen(mode,allUsers.find(x=>x.uid===d.caller)?.displayName||"Member");setCallStatus("Connecting…");
+ }catch(e){console.error(e);toast("Could not receive call: "+(e.message||e));await endLiveCall(false);}
  incomingCallRef=null;incomingCallData=null;
 };
-
-$("#rejectCallBtn").onclick=async()=>{
- try{if(incomingCallRef)await updateDoc(incomingCallRef,{status:"ended"});}
- catch(e){toast(e.message);}
- incomingCallRef=null;incomingCallData=null;closeModals();
-};
-
-async function endVoiceCall(update=true){
- try{
-  if(update&&activeCallId)await updateDoc(doc(db,"calls",activeCallId),{status:"ended"});
-  if(unsubCall){unsubCall();unsubCall=null;}
-  if(peer){peer.close();peer=null;}
-  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
-  const audio=document.getElementById("remoteCallAudio");
-  if(audio)audio.remove();
-  activeCallId=null;
-  toast("Call ended.");
- }catch(e){console.warn(e);}
+$("#rejectCallBtn").onclick=async()=>{try{if(incomingCallRef)await updateDoc(incomingCallRef,{status:"rejected"});}catch(e){toast("Could not decline call: "+e.message);}incomingCallRef=null;incomingCallData=null;closeModals();};
+async function endLiveCall(update=true){
+ const callId=activeCallId;try{if(update&&callId)await updateDoc(doc(db,"calls",callId),{status:"ended"});}catch(e){console.warn("Could not signal call end:",e)}
+ stopCallListeners();if(peer){try{peer.ontrack=null;peer.close()}catch(_){}peer=null;}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+ const remote=$("#remoteCallVideo"),local=$("#localCallVideo"),audio=$("#remoteCallAudio");if(remote){remote.pause();remote.srcObject=null;}if(local){local.pause();local.srcObject=null;}if(audio){audio.pause();audio.srcObject=null;}
+ queuedRemoteCandidates=[];activeCallId=null;activeCallMode="audio";$("#liveCallModal").classList.remove("show");$("#incomingCallModal").classList.remove("show");
 }
+async function endVoiceCall(update=true){return endLiveCall(update)}
+$("#endLiveCallBtn").onclick=()=>endLiveCall(true);$("#callCloseBtn").onclick=()=>endLiveCall(true);
+$("#toggleMicBtn").onclick=()=>{if(!localStream)return;const track=localStream.getAudioTracks()[0];if(!track)return;track.enabled=!track.enabled;$("#toggleMicBtn").textContent=track.enabled?"🎙 Mute mic":"🔇 Unmute mic";};
+$("#toggleCameraBtn").onclick=()=>{if(!localStream)return;const track=localStream.getVideoTracks()[0];if(!track)return;track.enabled=!track.enabled;$("#toggleCameraBtn").textContent=track.enabled?"📷 Turn camera off":"📷 Turn camera on";};
 
 // Start Firebase.
 if(!configured){
