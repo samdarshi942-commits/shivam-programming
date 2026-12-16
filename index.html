@@ -97,6 +97,18 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 .reel-comment-box input{background:#171923;color:white;border-color:#777}
 .reel-comments{max-height:100px;overflow:auto}
 @media(max-width:700px){body.reels-mode #page-reels>.sectionhead{padding:8px 12px}body.reels-mode #reelsFeed{height:calc(100dvh - 50px)}.reel-card{height:calc(100dvh - 50px)}.reel-stage{max-width:none}.reel-video{object-fit:contain}.reel-bottom{padding:35px 14px 18px}}
+
+/* Legal and information pages */
+.legal-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:12px}
+.legal-links button{background:none;color:#b8adff;text-decoration:underline;padding:3px 0}
+.legal-page{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);margin-bottom:22px}
+.legal-page h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
+.legal-page h2{font-size:17px;margin:25px 0 8px}
+.legal-page p,.legal-page li{color:#c3cada;line-height:1.75}
+.legal-page a{color:#b8adff}
+.legal-meta{color:var(--muted);font-size:12px;margin-bottom:22px}
+.legal-back{background:var(--panel2);border:1px solid var(--line);padding:9px 13px;border-radius:11px;margin-bottom:18px}
+.legal-contact{display:inline-block;background:linear-gradient(110deg,#8877ff,#db78b6);padding:11px 16px;border-radius:12px;color:#fff!important;text-decoration:none;font-weight:750}
 </style>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9831466132061861"
@@ -155,7 +167,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
    <button class="active" data-page="home"><span class="ico">⌂</span> Home</button><button data-page="messages"><span class="ico">✉</span> Messages</button>
     <button data-page="reels"><span class="ico">▷</span> Reels</button><button data-page="explore"><span class="ico">⌕</span> Explore</button><button data-page="profile"><span class="ico">◎</span> Profile</button>
   </nav>
-  <button class="newpost" id="newPostBtn">＋ Create</button><div class="sidebottom">A little more connected.<br><br>© 2026 Shivam Programing</div>
+  <button class="newpost" id="newPostBtn">＋ Create</button><div class="sidebottom">A little more connected.<div class="legal-links"><button type="button" data-page="about">About</button><button type="button" data-page="contact">Contact</button><button type="button" data-page="privacy">Privacy</button></div><br>© 2026 Shivam Programing</div>
  </aside>
  <main>
   <div class="topbar"><div class="mobilebrand">shivam <span>programing.</span></div><div class="search">⌕ <input id="searchInput" placeholder="Search people..." /></div><button id="logoutBtn" class="secondary" style="width:auto;margin:0">Log out</button><div class="avatar" id="topAvatar">?</div></div>
@@ -166,6 +178,45 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
   <section id="page-explore" hidden><div class="sectionhead"><h2>Explore people</h2><span class="subtle">Find your community</span></div><div id="exploreUsers"></div></section>
   <section id="page-userprofile" hidden><div class="profilepage"><div class="sectionhead"><button class="secondary" id="backFromUserProfile" style="width:auto;margin:0">← Back</button><span class="subtle">Member profile</span></div><div class="profilehero"><div class="avatar" id="otherAvatar">?</div><div style="flex:1"><h2 style="margin:0 0 3px" id="otherName">Member</h2><div class="subtle" id="otherEmail"></div><div class="stats"><div><b id="otherPostCount">0</b><span class="subtle"> posts</span></div><div><b id="otherFollowerCount">0</b><button type="button" class="subtle stat-link" id="otherShowFollowers">followers</button></div><div><b id="otherFollowingCount">0</b><button type="button" class="subtle stat-link" id="otherShowFollowing">following</button></div></div><div class="profile-actions other-profile-actions"><button id="otherFollowBtn" class="profile-follow-btn">Follow</button><button id="otherMessageBtn" class="profile-message-btn">✉ Message</button></div></div></div><p id="otherBio"></p><div class="sectionhead"><h2>Posts & Reels</h2></div><div class="profilegrid" id="otherProfileGrid"></div></div></section>
   <section id="page-profile" hidden><div class="profilepage"><div class="profilehero"><div class="avatar" id="profileAvatar">?</div><div style="flex:1"><h2 style="margin:0 0 3px" id="profileName">Your profile</h2><div class="subtle" id="profileEmail"></div><div class="stats"><div><b id="postCount">0</b><span class="subtle"> posts</span></div><div><b id="followerCount">0</b><button type="button" class="subtle stat-link" id="showFollowers">followers</button></div><div><b id="followingCount">0</b><button type="button" class="subtle stat-link" id="showFollowing">following</button></div></div></div><div class="profile-actions"><label class="dp-upload">📷 Change photo<input id="dpFile" type="file" accept="image/*" hidden></label><button id="editProfile">Edit profile</button></div></div><p id="profileBio">Welcome to Shivam Programing ✨</p><div class="profilegrid" id="profileGrid"></div></div></section>
+
+  <section id="page-privacy" hidden><div class="legal-page">
+   <button class="legal-back" type="button" data-page="home">← Back to Home</button>
+   <h1>Privacy Policy</h1><div class="legal-meta">Shivam Programing · Last updated: 16 December 2026</div>
+   <p>This Privacy Policy explains how Shivam Programing ("we", "our" or "us"), a social media platform operated from India, handles information when people use our website and services. Please read it carefully.</p>
+   <h2>1. Information we may collect</h2><p>Depending on the features you use, we may collect account details such as your name, username, email address and authentication information; profile details and profile photos; posts, captions, comments, stories, reels, photos and videos you choose to upload; messages and information needed to provide chat and calling features; and basic technical information such as device, browser, log and usage data.</p>
+   <h2>2. How we use information</h2><p>We use information to create and maintain accounts, display profiles and content, provide posting, stories, reels, following, notifications, chat and calling features, protect the service, troubleshoot problems, respond to support requests and meet legal obligations.</p>
+   <h2>3. Email privacy</h2><p>Your email address is intended to remain private from other members and is not displayed as a public profile detail. We may process it for account authentication, security and support.</p>
+   <h2>4. Storage and service providers</h2><p>Shivam Programing uses Firebase and Cloudinary for certain app, authentication, database and media-storage functions. Information may be processed by these providers on our behalf under their applicable terms and privacy practices. We do not control the independent practices of third-party services.</p>
+   <h2>5. Content and messages</h2><p>Content you post may be visible to other members according to the website's features and settings. Direct messages are intended for the participants in the conversation, but should not be treated as a guarantee of end-to-end encryption. Avoid sharing passwords, financial details or other highly sensitive information in posts or chats.</p>
+   <h2>6. Sharing and disclosure</h2><p>We do not sell your personal information. We may share limited information with service providers needed to operate the platform, when required by law, to protect users or the service, or as part of a lawful business transfer. Public posts and profile information may be seen by other users.</p>
+   <h2>7. Retention and account deletion</h2><p>We keep information for as long as reasonably needed to provide the service, maintain security, resolve disputes and comply with legal requirements. You may request account deletion using an available account-deletion option or by emailing us at samdarshi942@gmail.com. Some information may remain for a limited period where required for legal, security or backup purposes.</p>
+   <h2>8. Children and age requirements</h2><p>The platform is intended for people aged 13 and above. In India, users under 18 are children for purposes of applicable data-protection law. Where required, verifiable parental or guardian consent and additional safeguards must be obtained before processing a child's personal data. A parent or guardian may contact us about a child's account or information. We may restrict or remove accounts where applicable requirements are not met.</p>
+   <h2>9. Security</h2><p>We use the security features available in the services we rely on and take reasonable steps intended to protect information. No website, transmission or storage system can be guaranteed completely secure. Keep your password private and notify us if you suspect unauthorised access.</p>
+   <h2>10. Your choices and rights</h2><p>Subject to applicable law, you may request access to, correction of or deletion of personal information, and raise concerns about how it is handled. Contact us using the email below. We may need to verify your request before acting.</p>
+   <h2>11. Changes to this policy</h2><p>We may update this policy as the website changes or legal requirements develop. The latest version will be posted on this page with its updated date.</p>
+   <h2>12. Contact</h2><p>For privacy questions or requests, email <a href="mailto:samdarshi942@gmail.com">samdarshi942@gmail.com</a>.</p>
+   <div class="legal-links"><button type="button" data-page="about">About Us</button><button type="button" data-page="contact">Contact Us</button></div>
+  </div></section>
+  <section id="page-contact" hidden><div class="legal-page">
+   <button class="legal-back" type="button" data-page="home">← Back to Home</button>
+   <h1>Contact Us</h1><div class="legal-meta">We welcome support questions, feedback and enquiries.</div>
+   <p>Need help with your Shivam Programing account, profile, posts, stories, reels, messages or another website feature? Contact our support team by email.</p>
+   <h2>Official support email</h2><p><a class="legal-contact" href="mailto:samdarshi942@gmail.com">samdarshi942@gmail.com</a></p>
+   <h2>What to include</h2><ul><li>A short description of the issue or request.</li><li>Your Shivam Programing username, if relevant. Never send your password or verification codes.</li><li>Relevant screenshots, with private information hidden where possible.</li></ul>
+   <h2>Privacy and account requests</h2><p>For account deletion, privacy questions, correction requests or concerns about personal information, email us at the address above and use a clear subject line such as “Account Deletion Request” or “Privacy Request”. We may ask you to verify that you own the account.</p>
+   <p>Please allow reasonable time for a response. Do not send passwords, payment card details or other sensitive secrets by email.</p>
+   <div class="legal-links"><button type="button" data-page="privacy">Privacy Policy</button><button type="button" data-page="about">About Us</button></div>
+  </div></section>
+  <section id="page-about" hidden><div class="legal-page">
+   <button class="legal-back" type="button" data-page="home">← Back to Home</button>
+   <h1>About Shivam Programing</h1><div class="legal-meta">Your people, your space.</div>
+   <p>Shivam Programing is a social media platform created to help people connect, share moments and communicate in one place.</p>
+   <h2>What you can do</h2><ul><li>Share posts, photos and videos.</li><li>Create stories and reels.</li><li>Discover member profiles and follow people.</li><li>Chat in real time and use calling features.</li><li>Receive notifications about activity on the platform.</li></ul>
+   <h2>Our mission</h2><p>Our aim is to build a welcoming, easy-to-use online space where people can express themselves, discover content and stay connected with their community.</p>
+   <h2>Founder</h2><p><strong>Shivam Samdarshi</strong><br>Founder, Shivam Programing</p>
+   <h2>Get in touch</h2><p>Questions, suggestions or feedback are welcome.</p><a class="legal-contact" href="mailto:samdarshi942@gmail.com">Contact Shivam Programing</a>
+   <div class="legal-links"><button type="button" data-page="privacy">Privacy Policy</button><button type="button" data-page="contact">Contact Us</button></div>
+  </div></section>
  </main>
  <aside class="rightcol"><div class="profilemini"><div class="avatar" id="sideAvatar">?</div><div class="userline"><b id="sideName">Your account</b><div class="handle" id="sideEmail"></div></div></div><div class="sectionhead"><b>People you may know</b></div><div id="suggestions"></div><div class="trending"><b>Trending for you</b><div class="trend"><small>CREATORS · COMMUNITY</small><b>#ShivamPrograming</b><small>Share what you create</small></div><div class="trend"><small>COMMUNITY</small><b>#CreateEveryDay</b><small>Make something today</small></div></div></aside>
 </div>
