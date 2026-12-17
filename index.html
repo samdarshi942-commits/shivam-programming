@@ -513,7 +513,8 @@ async function openUserProfile(person){
  followBtn.textContent=following?"Following":"Follow";
  followBtn.classList.toggle("following",following);
  followBtn.onclick=()=>toggleFollow(uid,followBtn);
- $("#otherMessageBtn").onclick=()=>{go("messages");selectChat(profile);};\n $("#otherReportBtn").onclick=()=>sendContentReport("account",uid,uid,profile.displayName||profile.username||"Member","Account profile report");
+ $("#otherMessageBtn").onclick=()=>{go("messages");selectChat(profile);};
+ $("#otherReportBtn").onclick=()=>sendContentReport("account",uid,uid,profile.displayName||profile.username||"Member","Account profile report");
  const grid=$("#otherProfileGrid");
  try{
   const [ps,rs]=await Promise.all([
@@ -1257,6 +1258,13 @@ if(!configured){
    }
    try{
     await ensureUser(currentUser);
+    if(await isShivamAdmin()){
+      $("#adminReportsBtn").classList.remove("hidden");
+      startAdminReports();
+    }else{
+      $("#adminReportsBtn").classList.add("hidden");
+      if(unsubAdminReports){unsubAdminReports();unsubAdminReports=null;}
+    }
     listenIncomingCalls();
    }catch(e){
     console.error(e);showAuthError(e);
