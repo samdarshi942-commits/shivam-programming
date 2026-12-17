@@ -60,26 +60,21 @@
 @keyframes sp-ceo-shine{0%,62%{left:-45%;opacity:0}72%{opacity:1}100%{left:125%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.sp-ceo-badge:after{animation:none;display:none}}
 
-/* Small animated Earth logo only — homepage remains visible behind it */
-#sp-opening-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:transparent;color:#fff;pointer-events:none;opacity:1;visibility:visible;transition:opacity .5s ease,visibility .5s ease}
-#sp-opening-splash.sp-hide{opacity:0;visibility:hidden}
-#sp-opening-splash .sp-splash-inner{display:grid;place-items:center;padding:0;animation:sp-earth-arrive .7s ease-out both}
-#sp-opening-splash .sp-earth-wrap{position:relative;width:clamp(72px,19vw,108px);aspect-ratio:1;filter:drop-shadow(0 0 12px #168fff90)}
-#sp-opening-splash .sp-earth{width:100%;height:100%;overflow:visible;animation:sp-earth-turn 5s ease-in-out infinite}
-#sp-opening-splash .sp-earth-glow{position:absolute;inset:4%;border-radius:50%;box-shadow:inset -10px -5px 15px #000b,inset 6px 3px 12px #8bd8ff22,0 0 0 1px #72caff66,0 0 18px #138bff66;pointer-events:none}
-#sp-opening-splash .sp-orbit{position:absolute;inset:-9% -17%;border:1px solid #55c5ff65;border-radius:50%;transform:rotate(-24deg) scaleY(.42);pointer-events:none}
-#sp-opening-splash .sp-orbit.two{inset:-16% -7%;transform:rotate(38deg) scaleY(.34);border-color:#8cddff50}
-#sp-opening-splash .sp-orbit-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#b7f1ff;box-shadow:0 0 8px 2px #38baff;top:18%;right:10%}
-#sp-opening-splash .sp-orbit.two .sp-orbit-dot{top:70%;right:5%;background:#fff}
-#sp-opening-splash .sp-packet{animation:sp-packet 1.5s linear infinite;filter:drop-shadow(0 0 3px #b9f5ff)}
-#sp-opening-splash .sp-packet.p2{animation-delay:-.35s}
-#sp-opening-splash .sp-packet.p3{animation-delay:-.7s}
-#sp-opening-splash .sp-packet.p4{animation-delay:-1.05s}
-@keyframes sp-earth-arrive{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
-@keyframes sp-earth-turn{0%{transform:rotateY(-14deg) rotateZ(-2deg)}50%{transform:rotateY(14deg) rotateZ(2deg)}100%{transform:rotateY(-14deg) rotateZ(-2deg)}}
-@keyframes sp-packet{0%{opacity:0;transform:scale(.5)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
-@media(prefers-reduced-motion:reduce){#sp-opening-splash .sp-splash-inner,#sp-opening-splash .sp-earth,#sp-opening-splash .sp-packet{animation:none}#sp-opening-splash{transition:none}}
- 
+/* Shivam Programing opening splash */
+#sp-opening-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#29214b 0%,#111522 42%,#080a10 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#sp-opening-splash.sp-hide{opacity:0;visibility:hidden;pointer-events:none}
+#sp-opening-splash .sp-splash-inner{display:flex;flex-direction:column;align-items:center;gap:15px;padding:24px;text-align:center;animation:sp-rise .8s cubic-bezier(.2,.8,.2,1) both}
+#sp-opening-splash .sp-logo{width:78px;height:78px;display:grid;place-items:center;border-radius:25px;background:linear-gradient(135deg,#8877ff,#db78b6);box-shadow:0 12px 50px #9b8cff55;font-size:30px;font-weight:950;letter-spacing:-2px}
+#sp-opening-splash .sp-name{font-size:clamp(25px,6vw,36px);font-weight:900;letter-spacing:-1.4px}
+#sp-opening-splash .sp-name span{color:#aa9aff}
+#sp-opening-splash .sp-tagline{font-size:11px;letter-spacing:3px;color:#aab2c4}
+#sp-opening-splash .sp-loader{width:150px;height:3px;margin-top:13px;border-radius:9px;background:#ffffff20;overflow:hidden}
+#sp-opening-splash .sp-loader:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#8877ff,#ff75aa);animation:sp-load 1.25s ease-in-out infinite}
+@keyframes sp-rise{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sp-load{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#sp-opening-splash,#sp-opening-splash .sp-splash-inner{animation:none;transition:none}#sp-opening-splash .sp-loader:after{animation:none;width:100%}}
+
+
 /* Full-screen, Instagram-style vertical Reels experience */
 body.reels-mode{overflow:hidden}
 body.reels-mode .app{display:block;max-width:none;padding:0;min-height:100dvh}
@@ -121,60 +116,33 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 </head>
 <body>
 
-<div id="sp-opening-splash" role="status" aria-label="Shivam Programing is connecting the world">
+<div id="sp-opening-splash" role="status" aria-label="Loading Shivam Programing">
  <div class="sp-splash-inner">
-  <div class="sp-earth-wrap" aria-hidden="true">
-   <div class="sp-orbit"><i class="sp-orbit-dot"></i></div><div class="sp-orbit two"><i class="sp-orbit-dot"></i></div>
-   <svg class="sp-earth" viewBox="0 0 240 240" role="img" aria-label="Animated Earth with global message connections">
-    <defs>
-     <radialGradient id="spOcean" cx="32%" cy="27%" r="78%"><stop offset="0" stop-color="#48b9f4"/><stop offset=".42" stop-color="#1262a7"/><stop offset=".78" stop-color="#07305f"/><stop offset="1" stop-color="#020c20"/></radialGradient>
-     <linearGradient id="spLand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ce6b1"/><stop offset=".55" stop-color="#2d9b83"/><stop offset="1" stop-color="#176b70"/></linearGradient>
-     <clipPath id="spGlobeClip"><circle cx="120" cy="120" r="105"/></clipPath>
-     <radialGradient id="spShade" cx="32%" cy="30%" r="75%"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
-    </defs>
-    <circle cx="120" cy="120" r="107" fill="#1b9eff" opacity=".22"/>
-    <circle cx="120" cy="120" r="105" fill="url(#spOcean)" stroke="#8bdcff" stroke-width="1.4"/>
-    <g clip-path="url(#spGlobeClip)">
-     <g fill="url(#spLand)" stroke="#a1efc4" stroke-opacity=".38" stroke-width="1">
-      <path d="M24 70l13-17 19-8 12 8 4 14-9 8-2 13-13 7-5 17-12-4-7-18-9-5zM73 111l17-8 15 8 7 18-8 18-5 27-12 15-8-14-3-24-10-17zM112 52l13-9 18 4 9 12-9 8-17-3-9 8-11-7zM132 83l20-13 28 4 20 18-8 16-17 4-8 17-16 6-8-14-17-5-10-17zM158 145l19-9 18 10-3 20-15 14-13-10zM202 49l17 7 7 15-10 8-14-9z"/>
-     </g>
-     <g fill="none" stroke="#b4eaff" stroke-opacity=".24" stroke-width="1">
-      <ellipse cx="120" cy="120" rx="45" ry="105"/><ellipse cx="120" cy="120" rx="82" ry="105"/>
-      <path d="M15 120h210M24 82h192M24 158h192"/>
-     </g>
-     <g fill="none" stroke="#77e4ff" stroke-width="1.6" stroke-linecap="round">
-      <path d="M54 105 Q118 9 185 94" stroke-dasharray="3 5"/>
-      <path d="M43 148 Q121 217 194 126" stroke-dasharray="3 5"/>
-      <path d="M68 65 Q128 145 204 77" stroke-dasharray="2 6"/>
-      <path d="M42 124 Q122 64 190 160" stroke-dasharray="2 6"/>
-     </g>
-     <g class="sp-packet" fill="#e4fbff"><circle cx="120" cy="59" r="3"/><circle cx="54" cy="105" r="2.5"/></g>
-     <g class="sp-packet p2" fill="#8deaff"><circle cx="185" cy="94" r="3"/><circle cx="43" cy="148" r="2.5"/></g>
-     <g class="sp-packet p3" fill="#fff"><circle cx="194" cy="126" r="2.8"/><circle cx="68" cy="65" r="2.4"/></g>
-     <g class="sp-packet p4" fill="#70d8ff"><circle cx="204" cy="77" r="2.7"/><circle cx="190" cy="160" r="2.4"/></g>
-     <circle cx="120" cy="120" r="105" fill="url(#spShade)"/>
-    </g>
-    <circle cx="120" cy="120" r="105" fill="none" stroke="#bceeff" stroke-opacity=".65" stroke-width="1.2"/>
-   </svg>
-   <div class="sp-earth-glow"></div>
-  </div>
-  </div>
+  <div class="sp-logo" aria-hidden="true">SP</div>
+  <div class="sp-name">Shivam <span>Programing</span></div>
+  <div class="sp-tagline">YOUR PEOPLE, YOUR SPACE</div>
+  <div class="sp-loader" aria-hidden="true"></div>
+ </div>
 </div>
 <script>
 (function(){
  const splash=document.getElementById("sp-opening-splash");
  if(!splash)return;
+ // Always start each fresh page visit with the brand screen visible.
  splash.classList.remove("sp-hide");
+ document.documentElement.classList.add("sp-brand-opening");
  let hidden=false;
  const hide=()=>{
    if(hidden)return;
    hidden=true;
    splash.classList.add("sp-hide");
-   window.setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},700);
+   document.documentElement.classList.remove("sp-brand-opening");
+   window.setTimeout(()=>{if(splash.parentNode)splash.parentNode.removeChild(splash)},650);
  };
- // Show the animated globe for five seconds, then reveal the website.
- window.setTimeout(hide,2000);
- window.addEventListener("pageshow",()=>{if(!hidden)window.setTimeout(hide,2000)},{once:true});
+ // Keep the logo visible long enough to be noticed, then reveal the site.
+ window.setTimeout(hide,2400);
+ // Safety fallback if a browser suspends the normal timer during page restore.
+ window.addEventListener("pageshow",()=>{if(!hidden)window.setTimeout(hide,2400)},{once:true});
 })();
 </script>
 
