@@ -225,7 +225,12 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 <div class="overlay" id="postModal"><div class="modal"><div class="modalhead"><h3>Create a post</h3><button class="close" data-close>×</button></div><label class="subtle">CAPTION</label><textarea class="field" id="postCaption" rows="4" placeholder="What would you like to share?"></textarea><label class="subtle">PHOTO (OPTIONAL)</label><input class="field" id="postImage" type="file" accept="image/*"><div class="subtle">Photos and videos are uploaded securely to Cloudinary.</div><button class="primary" id="publishBtn">Share with everyone</button></div></div>
 <div class="overlay" id="peopleModal"><div class="modal"><div class="modalhead"><h3 id="peopleModalTitle">Followers</h3><button class="close" data-close>×</button></div><div id="peopleModalList"></div></div></div>
 <div class="overlay" id="editModal"><div class="modal"><div class="modalhead"><h3>Edit profile</h3><button class="close" data-close>×</button></div><label class="subtle">USERNAME (3–20: a-z, 0-9, _ or .)</label><input class="field" id="editUsername" maxlength="20" placeholder="your_username"><label class="subtle">DISPLAY NAME</label><input class="field" id="displayName"><label class="subtle">BIO</label><textarea class="field" id="bioText" rows="3"></textarea><button class="primary" id="saveProfile">Save changes</button></div></div>
-<div class="overlay" id="storyModal"><div class="modal"><div class="modalhead"><h3>Add a story</h3><button class="close" data-close>×</button></div><label class="subtle">PHOTO OR VIDEO (UP TO 50 MB)</label><input class="field" id="storyFile" type="file" accept="image/*,video/*"><label class="subtle">ADD MUSIC (UP TO 60 SECONDS)</label><input class="field" id="storyMusicSearch" type="search" placeholder="Search song or artist..."><button class="secondary" type="button" id="storyMusicSearchBtn">⌕ Search songs</button><div id="storyMusicResults" class="story-music-results"><div class="subtle">Search Jamendo music and select a track.</div></div><div id="storyMusicSelected" class="subtle">No song selected</div><button class="primary" id="publishStoryBtn">Share story</button></div></div>
+<div class="overlay" id="storyModal"><div class="modal"><div class="modalhead"><h3>Add a story</h3><button class="close" data-close>×</button></div><label class="subtle">PHOTO OR VIDEO (UP TO 50 MB)</label><input class="field" id="storyFile" type="file" accept="image/*,video/*"><label class="subtle">ADD MUSIC (UP TO 60 SECONDS)</label><input class="field" id="storyMusicSearch" type="search" placeholder="Search song or artist..."><button class="secondary" type="button" id="storyMusicSearchBtn">⌕ Search songs</button>
+<div id="bollywoodHits" style="margin:12px 0;padding:12px;background:#0d111b;border:1px solid var(--line);border-radius:14px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>🎵 Bollywood Hits · 20</b><span class="subtle">Official listening links</span></div>
+ <div id="bollywoodHitsList" style="display:grid;gap:7px"></div>
+ <div class="subtle" style="margin-top:9px">These links open song search pages. Existing Jamendo playback remains unchanged; only properly licensed audio can be attached to a Story.</div>
+</div><div id="storyMusicResults" class="story-music-results"><div class="subtle">Search Jamendo music and select a track.</div></div><div id="storyMusicSelected" class="subtle">No song selected</div><button class="primary" id="publishStoryBtn">Share story</button></div></div>
 <div class="overlay" id="storyViewer"><div class="modal"><div class="modalhead"><h3>Story</h3><button class="close" data-close>×</button></div><div id="storyViewerContent"></div></div></div>
 <div class="overlay" id="reelModal"><div class="modal"><div class="modalhead"><h3>Upload a Reel</h3><button class="close" data-close>×</button></div><label class="subtle">VIDEO (UP TO 100 MB)</label><input class="field" id="reelFile" type="file" accept="video/*"><label class="subtle">CAPTION</label><textarea class="field" id="reelCaption" rows="3" placeholder="Write a caption..."></textarea><button class="primary" id="publishReelBtn">Publish Reel</button></div></div>
 <div class="overlay" id="incomingCallModal"><div class="modal"><div class="modalhead"><h3 id="incomingCallTitle">📞 Incoming call</h3></div><p id="incomingCallerName">Someone is calling you</p><div style="display:flex;gap:10px"><button class="primary" id="receiveCallBtn">Accept</button><button class="secondary" id="rejectCallBtn">Decline</button></div></div></div>
@@ -639,6 +644,26 @@ async function viewStory(s){
 }
 $("#addStoryBtn").onclick=()=>{stopStoryMusicPreview();selectedStorySong=null;$("#storyMusicSelected").textContent="No song selected";$("#storyMusicResults").innerHTML='<div class="subtle">Search Jamendo music and select a track.</div>';openModal("storyModal")};
 let storyMusicOffset=0,storyMusicQuery="",storyPreviewAudio=null;
+const BOLLYWOOD_HITS = [
+ ["Kesariya","Arijit Singh"],["Apna Bana Le","Arijit Singh"],["Heeriye","Arijit Singh, Jasleen Royal"],["Chaleya","Arijit Singh, Shilpa Rao"],["O Maahi","Arijit Singh"],
+ ["Satranga","Arijit Singh"],["Tere Vaaste","Varun Jain, Shadab Faridi, Altamash Faridi"],["What Jhumka?","Arijit Singh, Jonita Gandhi"],["Tum Kya Mile","Arijit Singh, Shreya Ghoshal"],["Ranjha","B Praak, Jasleen Royal"],
+ ["Raataan Lambiyan","Jubin Nautiyal, Asees Kaur"],["Shayad","Arijit Singh"],["Hawayein","Arijit Singh"],["Agar Tum Saath Ho","Alka Yagnik, Arijit Singh"],["Aaj Ki Raat","Madhubanti Bagchi, Divya Kumar, Sachin-Jigar"],
+ ["Tauba Tauba","Karan Aujla"],["Sajni","Arijit Singh"],["Akhiyaan Gulaab","Mitraz"],["Phir Aur Kya Chahiye","Arijit Singh"],["Tainu Khabar Nahi","Arijit Singh"]
+];
+function renderBollywoodHits(){
+ const list=$("#bollywoodHitsList");if(!list)return;list.innerHTML="";
+ BOLLYWOOD_HITS.forEach(([title,artist],index)=>{
+  const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)";
+  const number=document.createElement("span");number.className="subtle";number.textContent=String(index+1).padStart(2,"0");number.style.minWidth="22px";
+  const info=document.createElement("div");info.style.cssText="min-width:0;flex:1";
+  const name=document.createElement("b");name.textContent=title;name.style.cssText="display:block;font-size:13px";
+  const singer=document.createElement("small");singer.className="subtle";singer.textContent=artist;info.append(name,singer);
+  const youtube=document.createElement("a");youtube.href="https://www.youtube.com/results?search_query="+encodeURIComponent(title+" "+artist+" official");youtube.target="_blank";youtube.rel="noopener noreferrer";youtube.textContent="YouTube";youtube.style.cssText="font-size:11px;color:#c5baff;text-decoration:none;white-space:nowrap";
+  const spotify=document.createElement("a");spotify.href="https://open.spotify.com/search/"+encodeURIComponent(title+" "+artist);spotify.target="_blank";spotify.rel="noopener noreferrer";spotify.textContent="Spotify";spotify.style.cssText="font-size:11px;color:#9de6b0;text-decoration:none;white-space:nowrap";
+  row.append(number,info,youtube,spotify);list.append(row);
+ });
+}
+renderBollywoodHits();
 function stopStoryMusicPreview(reset=true){
  if(storyPreviewAudio){storyPreviewAudio.pause();if(reset){try{storyPreviewAudio.currentTime=0}catch(_){}}}
  document.querySelectorAll("[data-music-preview]").forEach(b=>b.textContent="▶ Play");
