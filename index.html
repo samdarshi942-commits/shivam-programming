@@ -62,7 +62,7 @@
 
 /* Neon infinity logo: transparent tile, no pink background */
 #sp-opening-splash .sp-logo{width:88px;height:88px;overflow:visible;border-radius:0;background:transparent;box-shadow:none}
-#sp-opening-splash .sp-brand-mark{display:block;width:88px;height:88px;overflow:visible;filter:drop-shadow(0 0 3px #00dfff88)}
+#sp-opening-splash .sp-brand-mark{display:block;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 4px 10px #168bff55)}
 
 /* Shivam Programing opening splash */
 #sp-opening-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#29214b 0%,#111522 42%,#080a10 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
@@ -122,7 +122,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 
 <div id="sp-opening-splash" role="status" aria-label="Loading Shivam Programing">
  <div class="sp-splash-inner">
-  <div class="sp-logo" aria-hidden="true"><svg class="sp-brand-mark" viewBox="0 0 120 120" role="img" aria-label="Shivam Programing neon infinity logo"><defs><linearGradient id="spNeon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00eaff"/><stop offset=".28" stop-color="#176bff"/><stop offset=".52" stop-color="#e500ff"/><stop offset=".72" stop-color="#00e8d0"/><stop offset="1" stop-color="#087cff"/></linearGradient><linearGradient id="spOrbit" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a900ff"/><stop offset=".5" stop-color="#00eaff"/><stop offset="1" stop-color="#147dff"/></linearGradient></defs><path d="M10 64 C23 17 89 8 108 37 C127 67 70 104 40 91 C13 79 20 41 47 43 C70 44 75 83 95 78 C108 75 115 58 110 44" fill="none" stroke="url(#spNeon)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 86 C27 115 95 108 112 70 C127 37 91 19 65 25 C39 31 12 53 6 86Z" fill="none" stroke="url(#spOrbit)" stroke-width="2.8" opacity=".95"/><path d="M13 62 C26 25 83 14 103 39" fill="none" stroke="#7df8ff" stroke-width="2" opacity=".8"/><circle cx="103" cy="29" r="7" fill="#13cfff" stroke="#b7fbff" stroke-width="2"/><circle cx="103" cy="29" r="3" fill="#fff"/></svg></div>
+  <div class="sp-logo" aria-hidden="true"><img class="sp-brand-mark" src="assets/shivam-mark.svg" alt=""></div>
   <div class="sp-name">Shivam <span>Programing</span></div>
   <div class="sp-tagline">YOUR PEOPLE, YOUR SPACE</div>
   <div class="sp-loader" aria-hidden="true"></div>
