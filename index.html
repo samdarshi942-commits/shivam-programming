@@ -157,6 +157,16 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 .public-access-btn{border:1px solid #6c61a8!important;background:#211d39!important;color:#e5dfff!important}
 .public-login-btn{display:none;align-items:center;background:linear-gradient(110deg,#8877ff,#db78b6);color:#fff;border:0;border-radius:10px;padding:9px 13px;font-weight:750;cursor:pointer}
 .public-access-mode .authcard{display:none!important}.public-access-mode .public-login-btn{display:inline-flex!important}
+.public-preview-banner{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:14px;border:1px solid #51477f;border-radius:13px;background:#1b1930;color:#e8e2ff;font-size:13px}
+.public-preview-banner[hidden]{display:none!important}
+.public-preview-banner button{background:#8877ff;color:#fff;border:0;border-radius:9px;padding:9px 13px;font-weight:700;white-space:nowrap}
+.public-preview-mode .authscreen{display:none!important}
+.public-preview-mode .app{display:grid!important}
+.public-preview-mode .public-preview-banner{display:flex!important}
+.public-preview-mode #storiesBar,.public-preview-mode #notificationsBtn,.public-preview-mode .rightcol,.public-preview-mode #newPostBtn,.public-preview-mode #mobileCreate,.public-preview-mode #logoutBtn{display:none!important}
+.public-preview-mode .postactions,.public-preview-mode .reel-actions,.public-preview-mode .reel-comment-box,.public-preview-mode .commentline,.public-preview-mode [data-like],.public-preview-mode [data-share],.public-preview-mode [data-comment],.public-preview-mode [data-reel-like],.public-preview-mode [data-reel-share],.public-preview-mode [data-reel-comments],.public-preview-mode [data-reel-delete],.public-preview-mode [data-delete-post],.public-preview-mode [data-report-post],.public-preview-mode [data-report-reel]{display:none!important}
+@media(max-width:700px){.public-preview-banner{align-items:flex-start;flex-direction:column}.public-preview-banner button{width:100%}}
+
 @media(max-width:760px){.authscreen{padding:18px 14px}.public-header{align-items:flex-start;flex-direction:column;padding-bottom:14px}.public-hero{grid-template-columns:1fr;gap:20px;padding:18px 0 28px}.public-hero .authcard{order:-1;width:100%;max-width:430px;justify-self:center;margin:0 0 4px}.public-hero .public-copy{order:1;width:100%}.public-hero .authcard .field{display:block;width:100%;min-height:46px}.public-hero .authcard #authPassword{display:block!important;visibility:visible!important;opacity:1!important}.public-copy h1{font-size:clamp(34px,10vw,48px)}.public-feature-grid{grid-template-columns:1fr}.public-header nav{gap:14px;font-size:13px}}
 
 
@@ -280,6 +290,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
  </div>
 </div>
 <div class="app">
+ <div class="public-preview-banner" id="publicPreviewBanner" hidden><span><b>Public Preview</b> · Read-only view. Sign in to use posts, reels, messages and other features.</span><button type="button" id="publicPreviewLogin">Login / Create Account</button></div>
  <aside class="sidebar">
   <div class="brand">shivam <span>programing.</span></div>
   <nav class="nav" id="sideNav">
@@ -427,7 +438,37 @@ $("#chooseReel").onclick=()=>{closeModals();openModal("reelModal")};
 $("#chooseStory").onclick=()=>{closeModals();$("#addStoryBtn").click()};
 function showAuthError(e){$("#authError").textContent=e?.message?.replace("Firebase: ","")||"Something went wrong."}
 $("#toggleAuth").onclick=()=>{authMode=authMode==="login"?"signup":"login";$("#authName").classList.toggle("hidden",authMode!=="signup");$("#emailAuthBtn").textContent=authMode==="login"?"Sign in":"Create account";$("#authModeText").textContent=authMode==="login"?"New here?":"Already have an account?";$("#toggleAuth").textContent=authMode==="login"?"Create an account":"Sign in";$("#authError").textContent=""};
-$("#publicAccessBtn").onclick=()=>{document.body.classList.add("public-access-mode");window.scrollTo({top:0,behavior:"smooth"});};
+function enterPublicPreview(){
+ document.body.classList.remove("signed-out","public-access-mode");
+ document.body.classList.add("public-preview-mode");
+ $("#authScreen").classList.add("hidden");
+ $("#publicPreviewBanner").hidden=false;
+ $("#feed").innerHTML='<div class="empty">Member posts are hidden in Public Preview. Sign in to view the community feed.</div>';
+ $("#reelsFeed").innerHTML='<div class="empty">Reels are hidden in Public Preview. Sign in to view member reels.</div>';
+ $("#peopleList").innerHTML='<div class="empty">Member lists are available after login.</div>';
+ $("#exploreUsers").innerHTML='<div class="empty">Explore is available after login.</div>';
+ $("#profileGrid").innerHTML='<div class="empty">Your profile is available after login.</div>';
+ $("#topAvatar").textContent="G";
+ $("#searchInput").value="";
+ $("#searchInput").disabled=true;
+ document.querySelectorAll("button,input,textarea,select").forEach(el=>{
+  if(el.id==="publicPreviewLogin"||el.hasAttribute("data-page")||el.id==="reelBackBtn")return;
+  el.disabled=true;
+ });
+ document.querySelectorAll(".bottomnav button:not([data-page])").forEach(el=>el.style.display="none");
+ go("home");
+}
+$("#publicAccessBtn").onclick=enterPublicPreview;
+$("#publicPreviewLogin").onclick=()=>{document.body.classList.remove("public-preview-mode");document.body.classList.add("signed-out");$("#publicPreviewBanner").hidden=true;$("#authScreen").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});};
+document.addEventListener("click",event=>{
+ if(!document.body.classList.contains("public-preview-mode"))return;
+ const allowed=event.target.closest("[data-page],#reelBackBtn,#publicPreviewLogin");
+ if(allowed)return;
+ event.preventDefault();event.stopImmediatePropagation();
+},true);
+document.addEventListener("submit",event=>{
+ if(document.body.classList.contains("public-preview-mode")){event.preventDefault();event.stopImmediatePropagation();}
+},true);
 $("#publicLoginBtn").onclick=()=>{document.body.classList.remove("public-access-mode");window.scrollTo({top:0,behavior:"smooth"});};
 async function ensureUser(u){const privateRef=doc(db,"users",u.uid),privateSnap=await getDoc(privateRef);const publicRef=doc(db,"publicProfiles",u.uid),publicSnap=await getDoc(publicRef);const old=publicSnap.exists()?publicSnap.data():(privateSnap.exists()?privateSnap.data():{});const name=u.displayName||old.displayName||"New user";if(!privateSnap.exists())await setDoc(privateRef,{uid:u.uid,email:u.email||""});else await updateDoc(privateRef,{email:u.email||"",uid:u.uid});const profile={uid:u.uid,username:old.username||(u.email&&u.email.endsWith("@login.shivam-programing.com")?u.email.split("@")[0]:""),displayName:name,photoURL:u.photoURL||old.photoURL||"",bio:old.bio||"Welcome to Shivam Programing ✨",following:Array.isArray(old.following)?old.following:[],followers:Array.isArray(old.followers)?old.followers:[],createdAt:old.createdAt||serverTimestamp(),lastSeen:serverTimestamp()};await setDoc(publicRef,profile,{merge:true});const fresh=await getDoc(publicRef);userData=fresh.data()||{};renderProfile();$("#authScreen").classList.add("hidden");document.body.classList.remove("signed-out");startLiveData();listenIncomingCalls();loadOwnProfileGrid()}
 function usernameLoginEmail(username){return username.toLowerCase()+"@login.shivam-programing.com"}
