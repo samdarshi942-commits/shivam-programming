@@ -195,7 +195,7 @@ service cloud.firestore {
         )
       );
 
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
 
       match /comments/{commentId} {
         allow get, list: if signedIn();
@@ -262,7 +262,7 @@ service cloud.firestore {
           && validText(request.resource.data.text, 500)
           && request.resource.data.createdAt is timestamp;
         allow update: if false;
-        allow delete: if signedIn()
+        allow delete: if isAdmin() || (signedIn()
           && (
             resource.data.uid == request.auth.uid
             || get(/databases/$(database)/documents/stories/$(storyId)).data.uid == request.auth.uid
@@ -313,7 +313,7 @@ service cloud.firestore {
           && validText(request.resource.data.text, 500)
           && request.resource.data.createdAt is timestamp;
         allow update: if false;
-        allow delete: if signedIn()
+        allow delete: if isAdmin() || (signedIn()
           && (
             resource.data.uid == request.auth.uid
             || get(/databases/$(database)/documents/reels/$(reelId)).data.uid == request.auth.uid
