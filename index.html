@@ -2,22 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>
-/* On phones, request Blogger's desktop theme so the full responsive app is shown. */
-(function () {
-  try {
-    var isBlogger = /\.blogspot\.com$/i.test(location.hostname);
-    var isPhone = /Android|iPhone|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
-    if (isBlogger && isPhone) {
-      var pageUrl = new URL(location.href);
-      if (pageUrl.searchParams.get("m") !== "0") {
-        pageUrl.searchParams.set("m", "0");
-        location.replace(pageUrl.toString());
-      }
-    }
-  } catch (e) {}
-})();
-</script>
+
 <meta name="theme-color" content="#0b0d14">
 <meta name="description" content="Shivam Programing is a social community platform for sharing posts, stories and reels, discovering profiles and connecting with people.">
 <meta name="robots" content="index,follow,max-image-preview:large">
