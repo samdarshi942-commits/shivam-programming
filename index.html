@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0d14">
+<meta name="description" content="Shivam Programing is a social community platform for sharing posts, stories and reels, discovering profiles and connecting with people.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://samdarshi942-commits.github.io/shivam-programming/">
 <title>Shivam Programing — your people, your space</title>
 <style>
 :root{--bg:#0b0d14;--panel:#121622;--panel2:#181e2d;--line:#252c3d;--text:#f4f6fb;--muted:#929bb0;--accent:#9b8cff;--pink:#ff75aa;--radius:20px}
@@ -114,12 +117,18 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 .legal-meta{color:var(--muted);font-size:12px;margin-bottom:22px}
 .legal-back{background:var(--panel2);border:1px solid var(--line);padding:9px 13px;border-radius:11px;margin-bottom:18px}
 .legal-contact{display:inline-block;background:linear-gradient(110deg,#8877ff,#db78b6);padding:11px 16px;border-radius:12px;color:#fff!important;text-decoration:none;font-weight:750}
+
+/* Public, crawlable landing page shown before sign-in. */
+.authscreen{position:relative;inset:auto;z-index:1;display:block;min-height:100vh;padding:28px 20px 22px;background:radial-gradient(ellipse at 80% -10%,#28214a 0,transparent 35%),#0b0d14}
+.public-landing{max-width:1120px;margin:0 auto}.public-header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:4px 0 30px}.public-brand{font-size:24px;font-weight:900;letter-spacing:-1px}.public-brand span{color:var(--accent)}.public-header nav,.public-links{display:flex;gap:16px;flex-wrap:wrap}.public-header a,.public-copy a,.public-footer a{color:#c3baff;text-decoration:none}.public-header a:hover,.public-copy a:hover,.public-footer a:hover{text-decoration:underline}.public-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:44px;align-items:center;padding:34px 0 42px}.public-copy{max-width:680px}.public-kicker{font-size:11px;letter-spacing:3px;color:#b8adff;font-weight:800}.public-copy h1{font-size:clamp(36px,6vw,62px);line-height:1.05;letter-spacing:-2px;margin:12px 0 18px}.public-copy>p{color:#c3cada;line-height:1.8}.public-copy h2{font-size:20px;margin:26px 0 6px}.public-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}.public-feature-grid article{background:#151a28;border:1px solid #2b3245;border-radius:14px;padding:14px}.public-feature-grid b,.public-feature-grid span{display:block}.public-feature-grid span{font-size:12px;color:#aab2c4;margin-top:5px;line-height:1.6}.public-links{margin-top:22px;font-size:13px}.public-footer{border-top:1px solid #252c3d;padding-top:18px;color:#929bb0;font-size:12px}.public-footer a{margin:0 5px}.signed-out .app,.signed-out .bottomnav{display:none!important}.signed-out .authscreen{display:block!important}.signed-out #sp-opening-splash{pointer-events:none}
+@media(max-width:760px){.authscreen{padding:18px 14px}.public-header{align-items:flex-start;flex-direction:column;padding-bottom:14px}.public-hero{grid-template-columns:1fr;gap:24px;padding:18px 0 28px}.public-copy h1{font-size:clamp(34px,10vw,48px)}.public-feature-grid{grid-template-columns:1fr}.public-header nav{gap:14px;font-size:13px}}
+
 </style>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9831466132061861"
      crossorigin="anonymous"></script>
 </head>
-<body>
+<body class="signed-out">
 
 <div id="sp-opening-splash" role="status" aria-label="Loading Shivam Programing">
  <div class="sp-splash-inner">
@@ -152,17 +161,32 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 </script>
 
 <div id="authScreen" class="authscreen">
- <div class="authcard">
-  <h1>shivam <span>programing.</span></h1><p>Your people, your space. Sign in to join the community.</p>
-  <div id="authFields">
-   <label class="subtle">USERNAME</label><input class="field" id="authEmail" type="text" placeholder="Username or email for old accounts" autocomplete="username">
-   <label class="subtle">PASSWORD</label><input class="field" id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
-   <input class="field hidden" id="authName" placeholder="Your display name">
-   <button class="primary" id="emailAuthBtn">Sign in</button>
-   <button class="secondary" id="googleBtn">Continue with Google</button>
-   <p id="authError" class="error"></p>
-   <p><span id="authModeText">New here?</span> <button id="toggleAuth" style="background:none;color:#aa9aff;font-weight:700">Create an account</button></p>
+ <div class="public-landing">
+  <header class="public-header"><div class="public-brand">shivam <span>programing.</span></div><nav aria-label="Public navigation"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav></header>
+  <div class="public-hero">
+   <section class="public-copy">
+    <p class="public-kicker">YOUR PEOPLE, YOUR SPACE</p>
+    <h1>Connect, create and share your moments.</h1>
+    <p>Shivam Programing is a community social platform where members can share posts, stories and reels, discover profiles, follow creators and communicate through direct messages.</p>
+    <div class="public-feature-grid"><article><b>Share</b><span>Publish photos, videos, stories and reels with your community.</span></article><article><b>Discover</b><span>Explore member profiles and follow people you choose.</span></article><article><b>Connect</b><span>Use private messaging and calling features with other members.</span></article></div>
+    <h2>Community comes with responsibility.</h2>
+    <p>Respect other members, share only content you have rights to use, and never post threats, harassment, scams or another person's private information. Read our <a href="content-policy.html">Community Guidelines</a> or <a href="report-content.html">report content</a>.</p>
+    <p class="public-links"><a href="about.html">About us</a><a href="contact.html">Contact support</a><a href="privacy.html">Privacy policy</a><a href="content-policy.html">Community guidelines</a><a href="report-content.html">Report content</a></p>
+   </section>
+   <div class="authcard">
+    <h1>shivam <span>programing.</span></h1><p>Your people, your space. Sign in to join the community.</p>
+    <div id="authFields">
+     <label class="subtle">USERNAME</label><input class="field" id="authEmail" type="text" placeholder="Username or email for old accounts" autocomplete="username">
+     <label class="subtle">PASSWORD</label><input class="field" id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+     <input class="field hidden" id="authName" placeholder="Your display name">
+     <button class="primary" id="emailAuthBtn">Sign in</button>
+     <button class="secondary" id="googleBtn">Continue with Google</button>
+     <p id="authError" class="error"></p>
+     <p><span id="authModeText">New here?</span> <button id="toggleAuth" style="background:none;color:#aa9aff;font-weight:700">Create an account</button></p>
+    </div>
+   </div>
   </div>
+  <footer class="public-footer">© 2026 Shivam Programing · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a href="content-policy.html">Community Guidelines</a> · <a href="report-content.html">Report content</a></footer>
  </div>
 </div>
 <div class="app">
@@ -172,7 +196,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
    <button class="active" data-page="home"><span class="ico">⌂</span> Home</button><button data-page="messages"><span class="ico">✉</span> Messages</button>
     <button data-page="reels"><span class="ico">▷</span> Reels</button><button data-page="explore"><span class="ico">⌕</span> Explore</button><button data-page="profile"><span class="ico">◎</span> Profile</button>
   </nav>
-  <button class="newpost" id="newPostBtn">＋ Create</button><div class="sidebottom">A little more connected.<div class="legal-links"><button type="button" data-page="about">About</button><button type="button" data-page="contact">Contact</button><button type="button" data-page="privacy">Privacy</button></div><br>© 2026 Shivam Programing</div>
+  <button class="newpost" id="newPostBtn">＋ Create</button><div class="sidebottom">A little more connected.<div class="legal-links"><button type="button" data-page="about">About</button><button type="button" data-page="contact">Contact</button><button type="button" data-page="privacy">Privacy</button><a href="content-policy.html">Guidelines</a><a href="report-content.html">Report</a></div><br>© 2026 Shivam Programing</div>
  </aside>
  <main>
   <div class="topbar"><div class="mobilebrand">shivam <span>programing.</span></div><div class="search">⌕ <input id="searchInput" placeholder="Search people..." /></div><button id="logoutBtn" class="secondary" style="width:auto;margin:0">Log out</button><div class="avatar" id="topAvatar">?</div></div>
@@ -313,7 +337,7 @@ $("#chooseReel").onclick=()=>{closeModals();openModal("reelModal")};
 $("#chooseStory").onclick=()=>{closeModals();$("#addStoryBtn").click()};
 function showAuthError(e){$("#authError").textContent=e?.message?.replace("Firebase: ","")||"Something went wrong."}
 $("#toggleAuth").onclick=()=>{authMode=authMode==="login"?"signup":"login";$("#authName").classList.toggle("hidden",authMode!=="signup");$("#emailAuthBtn").textContent=authMode==="login"?"Sign in":"Create account";$("#authModeText").textContent=authMode==="login"?"New here?":"Already have an account?";$("#toggleAuth").textContent=authMode==="login"?"Create an account":"Sign in";$("#authError").textContent=""};
-async function ensureUser(u){const privateRef=doc(db,"users",u.uid),privateSnap=await getDoc(privateRef);const publicRef=doc(db,"publicProfiles",u.uid),publicSnap=await getDoc(publicRef);const old=publicSnap.exists()?publicSnap.data():(privateSnap.exists()?privateSnap.data():{});const name=u.displayName||old.displayName||"New user";if(!privateSnap.exists())await setDoc(privateRef,{uid:u.uid,email:u.email||""});else await updateDoc(privateRef,{email:u.email||"",uid:u.uid});const profile={uid:u.uid,username:old.username||(u.email&&u.email.endsWith("@login.shivam-programing.com")?u.email.split("@")[0]:""),displayName:name,photoURL:u.photoURL||old.photoURL||"",bio:old.bio||"Welcome to Shivam Programing ✨",following:Array.isArray(old.following)?old.following:[],followers:Array.isArray(old.followers)?old.followers:[],createdAt:old.createdAt||serverTimestamp(),lastSeen:serverTimestamp()};await setDoc(publicRef,profile,{merge:true});const fresh=await getDoc(publicRef);userData=fresh.data()||{};renderProfile();$("#authScreen").classList.add("hidden");startLiveData();listenIncomingCalls();loadOwnProfileGrid()}
+async function ensureUser(u){const privateRef=doc(db,"users",u.uid),privateSnap=await getDoc(privateRef);const publicRef=doc(db,"publicProfiles",u.uid),publicSnap=await getDoc(publicRef);const old=publicSnap.exists()?publicSnap.data():(privateSnap.exists()?privateSnap.data():{});const name=u.displayName||old.displayName||"New user";if(!privateSnap.exists())await setDoc(privateRef,{uid:u.uid,email:u.email||""});else await updateDoc(privateRef,{email:u.email||"",uid:u.uid});const profile={uid:u.uid,username:old.username||(u.email&&u.email.endsWith("@login.shivam-programing.com")?u.email.split("@")[0]:""),displayName:name,photoURL:u.photoURL||old.photoURL||"",bio:old.bio||"Welcome to Shivam Programing ✨",following:Array.isArray(old.following)?old.following:[],followers:Array.isArray(old.followers)?old.followers:[],createdAt:old.createdAt||serverTimestamp(),lastSeen:serverTimestamp()};await setDoc(publicRef,profile,{merge:true});const fresh=await getDoc(publicRef);userData=fresh.data()||{};renderProfile();$("#authScreen").classList.add("hidden");document.body.classList.remove("signed-out");startLiveData();listenIncomingCalls();loadOwnProfileGrid()}
 function usernameLoginEmail(username){return username.toLowerCase()+"@login.shivam-programing.com"}
 $("#emailAuthBtn").onclick=async()=>{if(!configured)return toast("Add your Firebase config in index.html first.");$("#authError").textContent="";const entered=$("#authEmail").value.trim(),password=$("#authPassword").value,name=$("#authName").value.trim();try{if(authMode==="signup"){const username=entered.toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(username))throw Error("Username 3-20 characters: a-z, 0-9, underscore ya dot.");if(password.length<6)throw Error("Password kam se kam 6 characters ka hona chahiye.");const cred=await createUserWithEmailAndPassword(auth,usernameLoginEmail(username),password);try{await setDoc(doc(db,"usernames",username),{uid:cred.user.uid,loginEmail:usernameLoginEmail(username),createdAt:serverTimestamp()});await updateProfile(cred.user,{displayName:name||username});await setDoc(doc(db,"publicProfiles",cred.user.uid),{uid:cred.user.uid,username,displayName:name||username,photoURL:"",bio:"Welcome to Shivam Programing ✨",following:[],followers:[],createdAt:serverTimestamp()},{merge:true});await ensureUser(cred.user)}catch(x){await deleteUser(cred.user);throw x}}else{let loginEmail=entered;if(!entered.includes("@")){const username=entered.toLowerCase();const mapping=await getDoc(doc(db,"usernames",username));if(!mapping.exists())throw Error("Username nahi mila. Pehle account create karo.");loginEmail=mapping.data().loginEmail}await signInWithEmailAndPassword(auth,loginEmail,password)}}catch(e){showAuthError(e)}};
 $("#googleBtn").onclick=async()=>{if(!configured)return toast("Add your Firebase config in index.html first.");try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){showAuthError(e)}};
@@ -1012,6 +1036,7 @@ if(!configured){
   onAuthStateChanged(auth,async currentUser=>{
    user=currentUser;
    if(!currentUser){
+    document.body.classList.add("signed-out");
     $("#authScreen").classList.remove("hidden");
     if(unsubPosts)unsubPosts();
     if(unsubUsers)unsubUsers();
