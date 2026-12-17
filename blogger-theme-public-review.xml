@@ -76,7 +76,7 @@
         <a expr:href='data:blog.homepageUrl'>Home</a>
         <a href='#features'>Features</a>
         <a href='#about'>About</a>
-        <a href='#community'>Community rules</a>
+        <a href='#community'>Community rules</a><a href='#privacy'>Privacy</a><a href='#report'>Report</a>
         <a href='mailto:samdarshi942@gmail.com'>Contact</a>
         <a class='button' href='https://samdarshi942-commits.github.io/shivam-programming/' target='_blank' rel='noopener'>Open the app</a>
       </nav>
@@ -119,6 +119,30 @@
         <article class='info'><h3>Respect and privacy</h3><ul><li>Be respectful; do not harass, threaten or target others.</li><li>Do not publish another person's private information without permission.</li><li>Never share passwords or verification codes.</li></ul></article>
         <article class='info'><h3>Content ownership</h3><ul><li>Share original content or material you have permission to use.</li><li>Do not post scams, deceptive links or impersonation.</li><li>Report content that may be unsafe or violate these standards.</li></ul></article>
       </div>
+    </section>
+
+    <section class='section wrap' id='privacy'>
+      <h2>Privacy Policy</h2>
+      <p class='lead'>Last updated: 17 December 2026. This policy explains the information Shivam Programing may process when people use the website and app.</p>
+      <div class='info'>
+        <h3>Information and use</h3>
+        <p>Depending on the features used, information may include account details such as name, username, email and authentication information; profile details and photos; posts, captions, comments, stories, reels, photos and videos users choose to upload; information needed to provide chat and calling; and basic device, browser, log and usage information. This information is used to operate accounts and features, display content, protect the service, troubleshoot issues, respond to support requests and meet legal obligations.</p>
+        <h3>Email, content and messages</h3>
+        <p>Email addresses are intended to remain private from other members and are not displayed as public profile details. Public posts and profile information may be visible to other members according to the app's features and settings. Direct messages are intended for conversation participants but are not represented as end-to-end encrypted. Avoid sharing passwords, financial details or other highly sensitive information in posts or chats.</p>
+        <h3>Storage and sharing</h3>
+        <p>The app uses Firebase and Cloudinary for certain authentication, database and media-storage functions. Information may be processed by these providers to operate the service. The platform does not sell personal information. Limited information may be shared with service providers, when required by law, to protect users or the service, or as part of a lawful business transfer.</p>
+        <h3>Retention, deletion and user choices</h3>
+        <p>Information is retained for as long as reasonably needed to provide the service, maintain security, resolve disputes and comply with legal requirements. Users may request access to, correction of or deletion of personal information, subject to applicable law and verification. Account deletion can be requested through an available account option or by contacting support.</p>
+        <h3>Children and security</h3>
+        <p>The platform is intended for people aged 13 and above. In India, users under 18 are children for applicable data-protection purposes. Where required, verifiable parental or guardian consent and additional safeguards must be obtained before processing a child's personal data. No website or storage system can be guaranteed completely secure; users should keep passwords private and report suspected unauthorized access.</p>
+        <h3>Policy changes and contact</h3>
+        <p>This policy may be updated as the service or legal requirements change. For privacy questions, access, correction or deletion requests, contact <a href='mailto:samdarshi942@gmail.com'>samdarshi942@gmail.com</a>.</p>
+      </div>
+    </section>
+    <section class='section wrap' id='report'>
+      <h2>Report content or request support</h2>
+      <p class='lead'>If you see a post, profile, comment or other material that may violate the community standards, email the support address. Include the content link or username and a short explanation. Do not include passwords, verification codes or unrelated sensitive information.</p>
+      <a class='button' href='mailto:samdarshi942@gmail.com?subject=Shivam%20Programing%20Content%20Report'>Email a report</a>
     </section>
 
     <section class='blog-area wrap' id='latest-updates'>
@@ -166,9 +190,9 @@
         <a href='#about'>About</a>
         <a href='#community'>Community standards</a>
         <a href='mailto:samdarshi942@gmail.com'>Contact</a>
-        <a href='https://samdarshi942-commits.github.io/shivam-programming/privacy.html' target='_blank' rel='noopener'>Privacy information</a>
-        <a href='https://samdarshi942-commits.github.io/shivam-programming/content-policy.html' target='_blank' rel='noopener'>Full community guidelines</a>
-        <a href='https://samdarshi942-commits.github.io/shivam-programming/report-content.html' target='_blank' rel='noopener'>Report content</a>
+        <a href='#privacy'>Privacy policy</a>
+        <a href='#community'>Community guidelines</a>
+        <a href='#report'>Report content</a>
       </div>
       <p>© 2026 Shivam Programing. All rights reserved.</p>
       <p class='note'>This public blog provides information and articles. The app opens separately. Do not place ads on private messages, account screens or other non-content pages.</p>
