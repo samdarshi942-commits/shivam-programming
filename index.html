@@ -172,6 +172,35 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 
 
 .report-content-btn{background:transparent!important;color:#ffb7c7!important;border:1px solid #704252!important;border-radius:8px;padding:5px 8px;font-size:11px;cursor:pointer}.report-content-btn:hover{background:#452333!important}
+
+/* Signed-out login/username page: always allow full-page vertical scrolling. */
+html{min-height:100%;overflow-y:auto!important}
+body.signed-out{
+  min-height:100vh!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:auto;
+  touch-action:pan-y;
+}
+body.signed-out #authScreen.authscreen{
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  width:100%;
+  height:auto!important;
+  min-height:100vh!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding-bottom:max(28px,env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+body.signed-out #authScreen .public-landing{
+  min-height:100%;
+  padding-bottom:8px;
+}
+
 </style>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9831466132061861"
