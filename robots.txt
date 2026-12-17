@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://samdarshi942-commits.github.io/shivam-programming/sitemap.xml
