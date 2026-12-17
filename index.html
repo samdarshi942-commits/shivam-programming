@@ -459,7 +459,7 @@ function enterPublicPreview(){
  go("home");
 }
 $("#publicAccessBtn").onclick=enterPublicPreview;
-$("#publicPreviewLogin").onclick=()=>{document.body.classList.remove("public-preview-mode");document.body.classList.add("signed-out");$("#publicPreviewBanner").hidden=true;$("#authScreen").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});};
+$("#publicPreviewLogin").onclick=()=>window.location.reload();
 document.addEventListener("click",event=>{
  if(!document.body.classList.contains("public-preview-mode"))return;
  const allowed=event.target.closest("[data-page],#reelBackBtn,#publicPreviewLogin");
