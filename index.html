@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-/* Blogger mobile-view compatibility: load the responsive full theme instead of Blogger's limited m=1 view. */
+/* On phones, request Blogger's desktop theme so the full responsive app is shown. */
 (function () {
   try {
-    if (/\.blogspot\.com$/i.test(location.hostname)) {
+    var isBlogger = /\.blogspot\.com$/i.test(location.hostname);
+    var isPhone = /Android|iPhone|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+    if (isBlogger && isPhone) {
       var pageUrl = new URL(location.href);
-      if (pageUrl.searchParams.get("m") === "1") {
+      if (pageUrl.searchParams.get("m") !== "0") {
         pageUrl.searchParams.set("m", "0");
         location.replace(pageUrl.toString());
       }
