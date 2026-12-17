@@ -300,7 +300,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
   <button class="newpost" id="newPostBtn">＋ Create</button><div class="sidebottom">A little more connected.<div class="legal-links"><button type="button" data-page="about">About</button><button type="button" data-page="contact">Contact</button><button type="button" data-page="privacy">Privacy</button><a href="content-policy.html">Guidelines</a><a href="report-content.html">Report</a></div><br>© 2026 Shivam Programing</div>
  </aside>
  <main>
-  <div class="topbar"><div class="mobilebrand">shivam <span>programing.</span></div><div class="search">⌕ <input id="searchInput" placeholder="Search people..." /></div><button id="logoutBtn" class="secondary" style="width:auto;margin:0">Log out</button><div class="avatar" id="topAvatar">?</div></div>
+  <div class="topbar"><div class="mobilebrand">shivam <span>programing.</span></div><div class="search">⌕ <input id="searchInput" placeholder="Search people..." /></div><button id="adminReportsBtn" class="notification-button hidden" type="button">🛡 Reports <span id="adminReportBadge" class="notification-badge" hidden>0</span></button><button id="logoutBtn" class="secondary" style="width:auto;margin:0">Log out</button><div class="avatar" id="topAvatar">?</div></div>
   <section id="page-home"><div class="stories" id="storiesBar"><button class="story" id="addStoryBtn"><div class="story-ring"><div class="avatar" id="myStoryAvatar">＋</div></div>Your story +</button></div><div class="sectionhead"><div><h2>Your feed</h2><span class="subtle">Welcome to Shivam Programing ✦</span></div><button type="button" class="notification-button" id="notificationsBtn">🔔 Notifications <span id="notificationBadge" class="notification-badge" hidden>0</span></button></div><div id="feed"><div class="empty">Loading posts…</div></div></section>
   <section id="page-reels" hidden><div class="sectionhead"><button class="reel-back" id="reelBackBtn" type="button" aria-label="Back to Home">← Home</button><h2>Reels</h2><button class="primary" id="uploadReelBtn">＋ Upload Reel</button></div><div id="reelsFeed"></div></section>
   <section id="page-messages" hidden><div class="sectionhead"><h2>Messages</h2><span class="subtle">Live conversations</span></div><div class="chatlayout"><div class="chatlist"><div class="subtle" style="padding:5px 6px 12px">PEOPLE</div><div id="peopleList"><div class="empty">Loading users…</div></div></div><div class="chatwindow"><div class="chathead" id="chatHead"><div class="avatar">?</div><div><b>Select a person</b><div class="subtle">Choose so
@@ -361,7 +361,7 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 <div class="overlay" id="incomingCallModal"><div class="modal"><div class="modalhead"><h3 id="incomingCallTitle">📞 Incoming call</h3></div><p id="incomingCallerName">Someone is calling you</p><div style="display:flex;gap:10px"><button class="primary" id="receiveCallBtn">Accept</button><button class="secondary" id="rejectCallBtn">Decline</button></div></div></div>
  <div class="overlay" id="liveCallModal"><div class="modal live-call-modal"><div class="modalhead"><div><h3 id="liveCallTitle">Live call</h3><div class="subtle" id="liveCallStatus">Connecting…</div></div><button class="close" type="button" id="callCloseBtn" aria-label="End call">×</button></div><div class="call-video-stage"><video id="remoteCallVideo" autoplay playsinline></video><video id="localCallVideo" autoplay muted playsinline></video><div id="callAudioAvatar">☎</div></div><audio id="remoteCallAudio" autoplay></audio><div class="call-controls"><button type="button" id="toggleMicBtn">🎙 Mute mic</button><button type="button" id="toggleCameraBtn">📷 Turn camera off</button><button type="button" class="call-end-btn" id="endLiveCallBtn">End call</button></div></div></div>
 <div class="overlay" id="notificationsModal"><div class="modal"><div class="modalhead"><h3>🔔 Notifications</h3><button type="button" class="secondary" id="markAllNotificationsRead" style="width:auto;margin:0">Mark all read</button><button type="button" class="close" data-close aria-label="Close">×</button></div><div id="notificationsList"><div class="empty">Loading notifications…</div></div></div></div>
-<div class="toast" id="toast"></div>
+<div class="overlay" id="reportModal"><div class="modal"><div class="modalhead"><h3>Report content</h3><button class="close" type="button" data-close>×</button></div><p class="subtle">Tell us why this content should be reviewed. Your report is private.</p><label class="subtle">REASON</label><select class="field" id="reportReason"><option value="Harassment or bullying">Harassment or bullying</option><option value="Hate or discrimination">Hate or discrimination</option><option value="Violence or dangerous content">Violence or dangerous content</option><option value="Spam or scam">Spam or scam</option><option value="Nudity or sexual content">Nudity or sexual content</option><option value="Copyright or intellectual property">Copyright or intellectual property</option><option value="Privacy violation">Privacy violation</option><option value="Other">Other</option></select><label class="subtle">ADDITIONAL DETAILS (OPTIONAL)</label><textarea class="field" id="reportDetails" maxlength="1000" placeholder="Add details to help the moderator review..."></textarea><button class="primary" id="submitReportBtn" type="button">Submit report</button></div></div><div class="overlay" id="adminReportsModal"><div class="modal" style="width:min(760px,100%)"><div class="modalhead"><h3>🛡 Admin · Reports</h3><button class="close" type="button" data-close>×</button></div><div class="subtle">Review reports, remove violating content and manage account access.</div><div id="adminReportsList"><div class="empty">Loading reports…</div></div></div></div><div class="toast" id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -470,7 +470,7 @@ document.addEventListener("submit",event=>{
  if(document.body.classList.contains("public-preview-mode")){event.preventDefault();event.stopImmediatePropagation();}
 },true);
 $("#publicLoginBtn").onclick=()=>{document.body.classList.remove("public-access-mode");window.scrollTo({top:0,behavior:"smooth"});};
-async function ensureUser(u){const privateRef=doc(db,"users",u.uid),privateSnap=await getDoc(privateRef);const publicRef=doc(db,"publicProfiles",u.uid),publicSnap=await getDoc(publicRef);const old=publicSnap.exists()?publicSnap.data():(privateSnap.exists()?privateSnap.data():{});const name=u.displayName||old.displayName||"New user";if(!privateSnap.exists())await setDoc(privateRef,{uid:u.uid,email:u.email||""});else await updateDoc(privateRef,{email:u.email||"",uid:u.uid});const profile={uid:u.uid,username:old.username||(u.email&&u.email.endsWith("@login.shivam-programing.com")?u.email.split("@")[0]:""),displayName:name,photoURL:u.photoURL||old.photoURL||"",bio:old.bio||"Welcome to Shivam Programing ✨",following:Array.isArray(old.following)?old.following:[],followers:Array.isArray(old.followers)?old.followers:[],createdAt:old.createdAt||serverTimestamp(),lastSeen:serverTimestamp()};await setDoc(publicRef,profile,{merge:true});const fresh=await getDoc(publicRef);userData=fresh.data()||{};renderProfile();$("#authScreen").classList.add("hidden");document.body.classList.remove("signed-out");startLiveData();listenIncomingCalls();loadOwnProfileGrid()}
+async function ensureUser(u){const banSnap=await getDoc(doc(db,"bannedUsers",u.uid));if(banSnap.exists()&&banSnap.data().active!==false){await signOut(auth);throw Error("This account is suspended for a Community Guidelines violation. Contact support if you think this is a mistake.");}const privateRef=doc(db,"users",u.uid),privateSnap=await getDoc(privateRef);const publicRef=doc(db,"publicProfiles",u.uid),publicSnap=await getDoc(publicRef);const old=publicSnap.exists()?publicSnap.data():(privateSnap.exists()?privateSnap.data():{});const name=u.displayName||old.displayName||"New user";if(!privateSnap.exists())await setDoc(privateRef,{uid:u.uid,email:u.email||""});else await updateDoc(privateRef,{email:u.email||"",uid:u.uid});const profile={uid:u.uid,username:old.username||(u.email&&u.email.endsWith("@login.shivam-programing.com")?u.email.split("@")[0]:""),displayName:name,photoURL:u.photoURL||old.photoURL||"",bio:old.bio||"Welcome to Shivam Programing ✨",following:Array.isArray(old.following)?old.following:[],followers:Array.isArray(old.followers)?old.followers:[],createdAt:old.createdAt||serverTimestamp(),lastSeen:serverTimestamp()};await setDoc(publicRef,profile,{merge:true});const fresh=await getDoc(publicRef);userData=fresh.data()||{};renderProfile();$("#authScreen").classList.add("hidden");document.body.classList.remove("signed-out");startLiveData();listenIncomingCalls();loadOwnProfileGrid()}
 function usernameLoginEmail(username){return username.toLowerCase()+"@login.shivam-programing.com"}
 $("#emailAuthBtn").onclick=async()=>{if(!configured)return toast("Add your Firebase config in index.html first.");$("#authError").textContent="";const entered=$("#authEmail").value.trim(),password=$("#authPassword").value,name=$("#authName").value.trim();try{if(authMode==="signup"){const username=entered.toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(username))throw Error("Username 3-20 characters: a-z, 0-9, underscore ya dot.");if(password.length<6)throw Error("Password kam se kam 6 characters ka hona chahiye.");const cred=await createUserWithEmailAndPassword(auth,usernameLoginEmail(username),password);try{await setDoc(doc(db,"usernames",username),{uid:cred.user.uid,loginEmail:usernameLoginEmail(username),createdAt:serverTimestamp()});await updateProfile(cred.user,{displayName:name||username});await setDoc(doc(db,"publicProfiles",cred.user.uid),{uid:cred.user.uid,username,displayName:name||username,photoURL:"",bio:"Welcome to Shivam Programing ✨",following:[],followers:[],createdAt:serverTimestamp()},{merge:true});await ensureUser(cred.user)}catch(x){await deleteUser(cred.user);throw x}}else{let loginEmail=entered;if(!entered.includes("@")){const username=entered.toLowerCase();const mapping=await getDoc(doc(db,"usernames",username));if(!mapping.exists())throw Error("Username nahi mila. Pehle account create karo.");loginEmail=mapping.data().loginEmail}await signInWithEmailAndPassword(auth,loginEmail,password)}}catch(e){showAuthError(e)}};
 $("#googleBtn").onclick=async()=>{if(!configured)return toast("Add your Firebase config in index.html first.");try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){showAuthError(e)}};
@@ -631,7 +631,83 @@ function startLiveData(){
  unsubStories=onSnapshot(query(collection(db,"stories"),orderBy("createdAt","desc"),limit(100)),snap=>renderStories(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
  unsubReels=onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)),snap=>renderReels(snap.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e));
 }
-function sendContentReport(type,id,owner,name,content,parentId){const subject=encodeURIComponent("Shivam Programing content report: "+type);const body=encodeURIComponent("Please review this reported content.\n\nType: "+type+"\nContent ID: "+(id||"not available")+"\nParent post/reel ID: "+(parentId||"not applicable")+"\nAccount UID: "+(owner||"not available")+"\nDisplayed name: "+(name||"not available")+"\nContent excerpt: "+(content||"").slice(0,500)+"\nPage: "+location.href+"\n\nReason for report:\n");window.location.href="mailto:samdarshi942@gmail.com?subject="+subject+"&body="+body;}
+let pendingContentReport=null,unsubAdminReports=null,adminReportItems=[];
+async function isShivamAdmin(){
+ if(!user)return false;
+ try{const map=await getDoc(doc(db,"usernames","shivamprogramming"));return map.exists()&&map.data().uid===user.uid;}
+ catch(e){console.warn("Admin identity check:",e);return false;}
+}
+function sendContentReport(type,id,owner,name,content,parentId){
+ if(!user)return toast("Please sign in to report content.");
+ pendingContentReport={type,contentId:id||"",ownerUid:owner||"",ownerName:name||"Member",excerpt:(content||"").slice(0,500),parentId:parentId||""};
+ $("#reportReason").value="Harassment or bullying";$("#reportDetails").value="";openModal("reportModal");
+}
+$("#submitReportBtn").onclick=async()=>{
+ if(!pendingContentReport||!user)return;
+ const btn=$("#submitReportBtn"),reason=$("#reportReason").value,details=$("#reportDetails").value.trim();
+ btn.disabled=true;btn.textContent="Submitting…";
+ try{
+  await addDoc(collection(db,"reports"),{...pendingContentReport,reason,details,reporterUid:user.uid,reporterName:userData.displayName||"Member",status:"pending",createdAt:serverTimestamp()});
+  pendingContentReport=null;closeModals();toast("Report submitted. Thank you for helping keep the community safe.");
+ }catch(e){console.error("Report submission:",e);toast("Report failed: "+e.message);}
+ finally{btn.disabled=false;btn.textContent="Submit report";}
+};
+function startAdminReports(){
+ if(unsubAdminReports)unsubAdminReports();
+ unsubAdminReports=onSnapshot(query(collection(db,"reports"),orderBy("createdAt","desc"),limit(100)),snap=>{
+  adminReportItems=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdminReports();
+ },err=>{console.error("Admin reports:",err);$("#adminReportsList").innerHTML='<div class="empty">Could not load reports: '+safeText(err.message)+'</div>';});
+}
+function renderAdminReports(){
+ const list=$("#adminReportsList"),badge=$("#adminReportBadge");if(!list)return;
+ const pending=adminReportItems.filter(r=>r.status==="pending").length;
+ badge.textContent=pending>99?"99+":String(pending);badge.hidden=!pending;
+ list.innerHTML="";
+ if(!adminReportItems.length){list.innerHTML='<div class="empty">No reports yet.</div>';return;}
+ adminReportItems.forEach(r=>{
+  const card=document.createElement("article");card.className="post";card.style.padding="14px;margin-bottom:12px";
+  const title=document.createElement("b");title.textContent=(r.type||"Content")+" · "+(r.reason||"No reason");
+  const meta=document.createElement("div");meta.className="subtle";meta.textContent="Status: "+(r.status||"pending")+" · Reporter: "+(r.reporterName||"Member")+" · Report ID: "+r.id;
+  const owner=document.createElement("div");owner.className="subtle";owner.textContent="Reported account: "+(r.ownerName||"Member")+" ("+(r.ownerUid||"unknown")+")";
+  const excerpt=document.createElement("p");excerpt.textContent=(r.details||r.excerpt||"No additional details.")+"";
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+  const resolve=document.createElement("button");resolve.className="secondary";resolve.style.width="auto";resolve.textContent=r.status==="resolved"?"Resolved":"Mark reviewed";resolve.disabled=r.status==="resolved";resolve.onclick=()=>updateReportStatus(r.id,"reviewed");
+  const remove=document.createElement("button");remove.className="secondary";remove.style.width="auto";remove.textContent="Delete reported content";remove.onclick=()=>moderateDeleteContent(r);
+  const ban=document.createElement("button");ban.className="secondary";ban.style.width="auto";ban.textContent="Ban reported account";ban.onclick=()=>banReportedUser(r.ownerUid,r.ownerName);
+  const finish=document.createElement("button");finish.className="secondary";finish.style.width="auto";finish.textContent="Resolve";finish.onclick=()=>updateReportStatus(r.id,"resolved");
+  actions.append(resolve,remove,ban,finish);card.append(title,meta,owner,excerpt,actions);list.append(card);
+ });
+}
+async function updateReportStatus(id,status){
+ try{await updateDoc(doc(db,"reports",id),{status,reviewedBy:user.uid,reviewedAt:serverTimestamp()});toast("Report updated.");}
+ catch(e){toast("Could not update report: "+e.message);}
+}
+async function moderateDeleteContent(r){
+ if(!confirm("Delete this reported content from Shivam Programing? This cannot be undone."))return;
+ try{
+  const type=String(r.type||"").toLowerCase(),id=r.contentId,parent=r.parentId;
+  if(!id)throw Error("Content ID missing in report.");
+  if(type==="post")await deleteDoc(doc(db,"posts",id));
+  else if(type==="reel")await deleteDoc(doc(db,"reels",id));
+  else if(type==="story")await deleteDoc(doc(db,"stories",id));
+  else if(type==="comment")await deleteDoc(doc(db,"posts",parent,"comments",id));
+  else if(type==="reel comment")await deleteDoc(doc(db,"reels",parent,"comments",id));
+  else if(type==="story comment")await deleteDoc(doc(db,"stories",parent,"comments",id));
+  else throw Error("This report type is not supported for direct deletion.");
+  await updateReportStatus(r.id,"resolved");toast("Reported content deleted.");
+ }catch(e){console.error(e);toast("Delete action failed: "+e.message);}
+}
+async function banReportedUser(uid,name){
+ if(!uid)return toast("Reported account UID is missing.");
+ if(uid===user.uid)return toast("You cannot ban your own admin account.");
+ if(!confirm("Ban "+(name||"this account")+"? This blocks the account from using the app after the updated security rules are published."))return;
+ try{
+  await setDoc(doc(db,"bannedUsers",uid),{uid,displayName:name||"Member",reason:"Community Guidelines violation; reviewed from report inbox.",createdBy:user.uid,createdAt:serverTimestamp(),active:true});
+  toast("Account banned. Publish the updated Firestore Rules for enforcement.");
+ }catch(e){console.error(e);toast("Ban failed: "+e.message);}
+}
+$("#adminReportsBtn").onclick=()=>{openModal("adminReportsModal");startAdminReports();};
+
 function renderPost(id,p,container){const el=document.createElement("article");el.className="post";const name=p.displayName||"Member",photo=p.photoURL||"",liked=(p.likes||[]).includes(user.uid);el.innerHTML=`<div class="posthead"><div class="avatar">${avatarHTML(name,photo)}</div><div class="userline"><div class="username">${safeText(name)}${isPuspamAccount(p)?'<span class="sp-verified-tick" title="Verified">✓</span><span class="sp-ceo-badge">CEO</span>':""}</div><div class="handle">${p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"Recently"}</div></div><button class="report-content-btn" data-report-post>Report</button><button class="follow-btn" data-profile="${safeText(p.uid)}">Profile</button>${p.uid===user.uid?'<button class="follow-btn" data-delete-post>Delete</button>':""}</div><div class="postvisual">${p.imageURL?`<img src="${safeText(p.imageURL)}" alt="Post image">`:`<div class="artword">${safeText(p.caption||"SHARE YOUR MOMENT").slice(0,80)}</div>`}</div><div class="postactions"><button class="action ${liked?"liked":""}" data-like>♡</button><button class="action" data-comment>▢</button><button class="action" data-share>↗</button></div><div class="postbody"><b>${(p.likes||[]).length} likes</b><p class="caption"><b>${safeText(name)}</b>${safeText(p.caption||"")}</p><div class="commentline"><button data-view-comments>View comments</button> <button data-add-comment>Add comment</button></div><div class="comment-list" id="comments-${id}" hidden></div></div>`;
  const openPostAuthor=event=>{
   event.preventDefault();event.stopPropagation();
@@ -794,7 +870,7 @@ async function viewStory(s){
   }catch(e){toast("Comment failed: "+e.message);}
   finally{addBtn.disabled=false;}
  };
- actions.append(likeBtn,commentBtn,addBtn);
+ const reportBtn=document.createElement("button");reportBtn.type="button";reportBtn.className="secondary";reportBtn.textContent="Report";reportBtn.onclick=()=>sendContentReport("story",s.id,s.uid,storyProfile.displayName||"Member",s.caption||"");actions.append(likeBtn,commentBtn,addBtn,reportBtn);
  if(own){const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="🗑 Delete story";del.onclick=()=>deleteStory(s.id,del);actions.append(del);}
  const storyOwner=allUsers.find(x=>x.uid===s.uid)||{};const storyProfile={...storyOwner,...s};const storyHeading=document.createElement("div");storyHeading.className="story-owner-name";storyHeading.style.cssText="font-weight:800;margin-bottom:10px";storyHeading.textContent=storyProfile.displayName||"Member";addAccountBadges(storyHeading,storyProfile);$("#storyViewerContent").innerHTML="";$("#storyViewerContent").append(storyHeading);$("#storyViewerContent").insertAdjacentHTML("beforeend",media+music);
  $("#storyViewerContent").append(actions,comments);
