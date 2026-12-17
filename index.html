@@ -4,7 +4,21 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0d14">
 <meta name="description" content="Shivam Programing is a social community platform for sharing posts, stories and reels, discovering profiles and connecting with people.">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="index,follow,max-image-preview:large">\n<meta property="og:type" content="website">
+<meta property="og:title" content="Shivam Programing — your people, your space">
+<meta property="og:description" content="A community platform for sharing original posts, discovering people and staying connected.">
+<meta property="og:url" content="https://samdarshi942-commits.github.io/shivam-programming/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Organization",
+  "name":"Shivam Programing",
+  "url":"https://samdarshi942-commits.github.io/shivam-programming/",
+  "description":"A community platform for sharing original updates, discovering profiles and connecting with people.",
+  "email":"samdarshi942@gmail.com"
+}
+</script>
 <link rel="canonical" href="https://samdarshi942-commits.github.io/shivam-programming/">
 <title>Shivam Programing — your people, your space</title>
 <style>
@@ -118,7 +132,25 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
 .legal-back{background:var(--panel2);border:1px solid var(--line);padding:9px 13px;border-radius:11px;margin-bottom:18px}
 .legal-contact{display:inline-block;background:linear-gradient(110deg,#8877ff,#db78b6);padding:11px 16px;border-radius:12px;color:#fff!important;text-decoration:none;font-weight:750}
 
-/* Public, crawlable landing page shown before sign-in. */
+ 
+/* Additional public information sections for visitors and search crawlers. */
+.public-information{max-width:1120px;margin:0 auto;padding:8px 0 42px}
+.public-information section{margin:26px 0;padding:clamp(20px,3vw,30px);background:#111622;border:1px solid #252c3d;border-radius:18px}
+.public-information h2{font-size:clamp(21px,3vw,28px);margin:0 0 12px;color:#f4f6fb}
+.public-information h3{font-size:16px;margin:0 0 7px;color:#f4f6fb}
+.public-information p,.public-information li{color:#c3cada;line-height:1.8}
+.public-information p:last-child{margin-bottom:0}
+.public-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.public-info-card{padding:17px;border:1px solid #2b3245;border-radius:14px;background:#151a28}
+.public-info-card p{font-size:14px;margin:0}
+.public-faq details{padding:14px 0;border-bottom:1px solid #2b3245}
+.public-faq details:last-child{border-bottom:0}
+.public-faq summary{cursor:pointer;font-weight:750;color:#f4f6fb}
+.public-faq details p{font-size:14px;margin:9px 0 0}
+.public-information a{color:#c3baff}
+.public-contact-line{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){.public-info-grid{grid-template-columns:1fr}.public-information section{margin:18px 0;padding:18px}}
+\n/* Public, crawlable landing page shown before sign-in. */
 .authscreen{position:relative;inset:auto;z-index:1;display:block;min-height:100vh;padding:28px 20px 22px;background:radial-gradient(ellipse at 80% -10%,#28214a 0,transparent 35%),#0b0d14}
 .public-landing{max-width:1120px;margin:0 auto}.public-header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:4px 0 30px}.public-brand{font-size:24px;font-weight:900;letter-spacing:-1px}.public-brand span{color:var(--accent)}.public-header nav,.public-links{display:flex;gap:16px;flex-wrap:wrap}.public-header a,.public-copy a,.public-footer a{color:#c3baff;text-decoration:none}.public-header a:hover,.public-copy a:hover,.public-footer a:hover{text-decoration:underline}.public-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:44px;align-items:center;padding:34px 0 42px}.public-copy{max-width:680px}.public-kicker{font-size:11px;letter-spacing:3px;color:#b8adff;font-weight:800}.public-copy h1{font-size:clamp(36px,6vw,62px);line-height:1.05;letter-spacing:-2px;margin:12px 0 18px}.public-copy>p{color:#c3cada;line-height:1.8}.public-copy h2{font-size:20px;margin:26px 0 6px}.public-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}.public-feature-grid article{background:#151a28;border:1px solid #2b3245;border-radius:14px;padding:14px}.public-feature-grid b,.public-feature-grid span{display:block}.public-feature-grid span{font-size:12px;color:#aab2c4;margin-top:5px;line-height:1.6}.public-links{margin-top:22px;font-size:13px}.public-footer{border-top:1px solid #252c3d;padding-top:18px;color:#929bb0;font-size:12px}.public-footer a{margin:0 5px}.signed-out .app,.signed-out .bottomnav{display:none!important}.signed-out .authscreen{display:block!important}.signed-out #sp-opening-splash{pointer-events:none}
 @media(max-width:760px){.authscreen{padding:18px 14px}.public-header{align-items:flex-start;flex-direction:column;padding-bottom:14px}.public-hero{grid-template-columns:1fr;gap:24px;padding:18px 0 28px}.public-copy h1{font-size:clamp(34px,10vw,48px)}.public-feature-grid{grid-template-columns:1fr}.public-header nav{gap:14px;font-size:13px}}
@@ -188,7 +220,48 @@ body.reels-mode #reelsFeed::-webkit-scrollbar{display:none}
     </div>
    </div>
   </div>
-  <footer class="public-footer">© 2026 Shivam Programing · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a href="content-policy.html">Community Guidelines</a> · <a href="report-content.html">Report content</a></footer>
+
+  <div class="public-information">
+   <section aria-labelledby="platform-overview">
+    <h2 id="platform-overview">What is Shivam Programing?</h2>
+    <p>Shivam Programing is an independently operated online community project designed to help people share updates and connect with others. The public website explains the platform, its features and its community expectations. Members can create an account to access the social application; visitors can read the information on this page without signing in.</p>
+    <p>The platform is built around member-created content. People are responsible for ensuring that photos, videos, captions and other material they upload are their own or that they have permission to share them. The availability of individual features may change as the service is developed.</p>
+   </section>
+   <section aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How the community works</h2>
+    <div class="public-info-grid">
+     <article class="public-info-card"><h3>1. Create an account</h3><p>Visitors can register using the sign-in options shown in the application. Keep account credentials private and use a password that is not shared with other services.</p></article>
+     <article class="public-info-card"><h3>2. Set up a profile</h3><p>Members can add profile information and a profile picture. Avoid publishing personal contact details or information that you do not want other people to see.</p></article>
+     <article class="public-info-card"><h3>3. Share responsibly</h3><p>Posts, stories and reels are intended for content that members created or are authorized to use. Captions and comments should be relevant and respectful.</p></article>
+     <article class="public-info-card"><h3>4. Connect respectfully</h3><p>Members can discover profiles and use available communication features. Private messages are intended for participants and should not be treated as a public posting area.</p></article>
+    </div>
+   </section>
+   <section aria-labelledby="safety-practices">
+    <h2 id="safety-practices">Safety, moderation and content ownership</h2>
+    <p>Shivam Programing does not welcome harassment, threats, hate, impersonation, scams, deceptive links, privacy violations, exploitation or content that breaks applicable law. Do not upload copyrighted music, photographs, videos or other material unless you have the rights or permission needed to use it.</p>
+    <p>Members can report a post, profile, comment or other concern using the reporting options available in the application or by emailing <a href="mailto:samdarshi942@gmail.com?subject=Shivam%20Programing%20Content%20Report">samdarshi942@gmail.com</a>. Include a link or username and a clear explanation. Reports are reviewed by the platform operator and appropriate action may be taken under the <a href="content-policy.html">Community Guidelines</a>.</p>
+    <p>For account security, never share passwords or one-time verification codes. If you believe your account has been accessed without permission, contact support promptly.</p>
+   </section>
+   <section aria-labelledby="privacy-summary">
+    <h2 id="privacy-summary">Privacy and personal information</h2>
+    <p>Account and service information is processed to provide sign-in, profiles, content sharing, communication, security and support functions. The platform uses Firebase and Cloudinary for certain authentication, database and media-storage functions. Email addresses are intended to remain private from other members and are not displayed as public profile details.</p>
+    <p>Public posts and profile information may be visible to other members depending on the app's features and settings. Direct messages are intended for conversation participants; do not assume they provide end-to-end encryption. Users can contact support about privacy questions, correction requests or account deletion. Read the full <a href="privacy.html">Privacy Policy</a> for details about information, retention, service providers and user choices.</p>
+   </section>
+   <section class="public-faq" aria-labelledby="public-faq-title">
+    <h2 id="public-faq-title">Frequently asked questions</h2>
+    <details><summary>Do I need an account to read this page?</summary><p>No. The public information, community expectations and support links on this page are available without signing in. An account is required to use member-only application features.</p></details>
+    <details><summary>What can members share?</summary><p>Members may share their own updates and media or material they have permission to use. Content must follow the Community Guidelines and applicable law.</p></details>
+    <details><summary>How do I report content?</summary><p>Use the reporting options in the application or email <a href="mailto:samdarshi942@gmail.com?subject=Shivam%20Programing%20Content%20Report">samdarshi942@gmail.com</a> with the content link or account name and a description of the concern.</p></details>
+    <details><summary>How can I ask a privacy question or request account deletion?</summary><p>Read the Privacy Policy and contact <a href="mailto:samdarshi942@gmail.com">samdarshi942@gmail.com</a>. The platform may ask for reasonable verification before acting on an account request.</p></details>
+    <details><summary>Who operates Shivam Programing?</summary><p>Shivam Programing is an independently operated project. For support, feedback or other enquiries, use the <a href="contact.html">Contact Us</a> page.</p></details>
+   </section>
+   <section aria-labelledby="contact-public">
+    <h2 id="contact-public">Contact and support</h2>
+    <p>For questions about the platform, technical issues, privacy requests or community reports, contact the support email below. Do not email passwords, verification codes or payment details.</p>
+    <div class="public-contact-line"><a href="mailto:samdarshi942@gmail.com">samdarshi942@gmail.com</a><a href="contact.html">Contact Us</a><a href="about.html">About Shivam Programing</a></div>
+   </section>
+  </div>
+\n  <footer class="public-footer">© 2026 Shivam Programing · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a href="content-policy.html">Community Guidelines</a> · <a href="report-content.html">Report content</a></footer>
  </div>
 </div>
 <div class="app">
