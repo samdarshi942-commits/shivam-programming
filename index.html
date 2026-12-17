@@ -830,7 +830,10 @@ async function loadStoryComments(storyId,container){
    const data=d.data(),row=document.createElement("div");row.className="comment-item";
    const author=document.createElement("b");author.textContent=(data.displayName||"Member")+": ";
    const body=document.createElement("span");body.textContent=data.text||"";
-   row.append(author,body);container.append(row);
+   row.append(author,body);
+   const report=document.createElement("button");report.type="button";report.className="report-content-btn";report.textContent="Report";
+   report.onclick=()=>sendContentReport("story comment",d.id,data.uid,data.displayName,data.text,storyId);
+   row.append(report);container.append(row);
   });
  }catch(e){container.textContent="Could not load comments: "+e.message;}
 }
