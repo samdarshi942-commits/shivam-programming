@@ -1,179 +1,418 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Username lookup is readable before login; usernames are public identifiers.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function oneUidAdded(oldList, newList, uid) {
+      return oldList is list
+        && newList is list
+        && newList.size() == oldList.size() + 1
+        && newList.hasAll(oldList)
+        && uid in newList;
+    }
+
+    function oneUidRemoved(oldList, newList, uid) {
+      return oldList is list
+        && newList is list
+        && newList.size() == oldList.size() - 1
+        && oldList.hasAll(newList)
+        && uid in oldList
+        && !(uid in newList);
+    }
+
+    // Username-to-login mapping. A single username lookup is needed before
+    // username/password sign-in; listing all usernames is never allowed.
     match /usernames/{username} {
       allow get: if true;
       allow list: if false;
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.loginEmail is string;
-      // Only the owner of a username mapping can update or remove it.
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid', 'loginEmail', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.loginEmail is string
+        && request.resource.data.loginEmail == username + '@login.shivam-programing.com';
+
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.loginEmail is string;
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.loginEmail is string
+        && request.resource.data.loginEmail == username + '@login.shivam-programing.com'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loginEmail']);
+
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
-    // Private account data, including email addresses: owner only.
+    // Private account records: only the account owner can read or write.
+    // Never put public profile data or social feed data in this collection.
     match /users/{uid} {
       allow read, create, update, delete: if isOwner(uid);
+
       match /notifications/{notificationId} {
-        // A user can read or delete only notifications in their own inbox.
-        allow read, delete: if isOwner(uid);
-        // Signed-in users may create a notification for another user only
-        // when they are the actor; clients cannot create notifications as someone else.
+        allow get, list, delete: if isOwner(uid);
+
         allow create: if signedIn()
           && request.resource.data.keys().hasAll([
-            'recipientUid','actorUid','actorName','type','text',
-            'sourceId','sourceType','read','createdAt'
+            'recipientUid', 'actorUid', 'actorName', 'type', 'text',
+            'sourceId', 'sourceType', 'read', 'createdAt'
           ])
           && request.resource.data.recipientUid == uid
           && request.resource.data.actorUid == request.auth.uid
           && request.resource.data.actorUid != uid
-          && request.resource.data.actorName is string
-          && request.resource.data.actorName.size() <= 80
-          && request.resource.data.type in ['like','comment','message']
-          && request.resource.data.sourceType in ['post','story','reel','message']
-          && request.resource.data.text is string
-          && request.resource.data.text.size() <= 500
-          && request.resource.data.sourceId is string
-          && request.resource.data.sourceId.size() <= 200
+          && validText(request.resource.data.actorName, 80)
+          && request.resource.data.type in ['like', 'comment', 'message']
+          && request.resource.data.sourceType in ['post', 'story', 'reel', 'message']
+          && validText(request.resource.data.text, 500)
+          && validText(request.resource.data.sourceId, 200)
           && request.resource.data.read == false
           && request.resource.data.createdAt is timestamp;
-        // Recipient may only change the read flag.
+
+        // A recipient can only mark their own notification as read/unread.
         allow update: if isOwner(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
           && request.resource.data.read is bool;
       }
     }
 
-    // Public profile data contains no email address.
+    // Public profile data deliberately contains no email address.
+    // It is readable only after Firebase Authentication.
     match /publicProfiles/{uid} {
-      allow read: if signedIn();
-      allow create: if isOwner(uid) && request.resource.data.uid == request.auth.uid;
-      allow update: if (isOwner(uid) && request.resource.data.uid == resource.data.uid)
-        || (signedIn()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
-          && resource.data.get('followers', []) is list
-          && request.resource.data.get('followers', []) is list
-          && (
-            (request.resource.data.get('followers', []).size() == resource.data.get('followers', []).size() + 1
-              && request.resource.data.get('followers', []).hasAll(resource.data.get('followers', []))
-              && request.auth.uid in request.resource.data.get('followers', []))
-            ||
-            (request.resource.data.get('followers', []).size() == resource.data.get('followers', []).size() - 1
-              && resource.data.get('followers', []).hasAll(request.resource.data.get('followers', []))
-              && request.auth.uid in resource.data.get('followers', [])
-              && !(request.auth.uid in request.resource.data.get('followers', [])))
-          ));
+      allow get, list: if signedIn();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == request.auth.uid
+        && !request.resource.data.keys().hasAny(['email', 'emailAddress']);
+
+      // The owner may edit only their public profile fields and own following list.
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && !request.resource.data.keys().hasAny(['email', 'emailAddress'])
+        && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'username', 'displayName', 'bio', 'photoURL', 'lastSeen'
+          ])
+          ||
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['following'])
+            && (
+              oneUidAdded(
+                resource.data.get('following', []),
+                request.resource.data.get('following', []),
+                request.resource.data.get('following', []).size() > resource.data.get('following', []).size()
+                  ? request.resource.data.get('following', [])[request.resource.data.get('following', []).size() - 1]
+                  : ''
+              )
+              || oneUidRemoved(
+                resource.data.get('following', []),
+                request.resource.data.get('following', []),
+                request.auth.uid
+              )
+            )
+          )
+        );
+
+      // Another signed-in member may add/remove only their own UID
+      // from this profile's followers list.
+      allow update: if signedIn()
+        && request.auth.uid != uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
+        && (
+          oneUidAdded(
+            resource.data.get('followers', []),
+            request.resource.data.get('followers', []),
+            request.auth.uid
+          )
+          || oneUidRemoved(
+            resource.data.get('followers', []),
+            request.resource.data.get('followers', []),
+            request.auth.uid
+          )
+        );
+
       allow delete: if isOwner(uid);
     }
 
+    // Posts: signed-in members only. Public Access visitors cannot read,
+    // create, like, comment on, or delete posts.
     match /posts/{postId} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasAll(['uid','displayName','caption','likes','createdAt']);
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'uid', 'displayName', 'caption', 'likes', 'createdAt'
+        ])
+        && validText(request.resource.data.displayName, 80)
+        && validText(request.resource.data.caption, 5000)
+        && request.resource.data.likes is list
+        && request.resource.data.likes.size() == 0
+        && request.resource.data.createdAt is timestamp;
+
       allow update: if signedIn() && (
-        resource.data.uid == request.auth.uid ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
-          && request.resource.data.likes is list)
+        resource.data.uid == request.auth.uid
+        ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && (
+            oneUidAdded(
+              resource.data.get('likes', []),
+              request.resource.data.get('likes', []),
+              request.auth.uid
+            )
+            || oneUidRemoved(
+              resource.data.get('likes', []),
+              request.resource.data.get('likes', []),
+              request.auth.uid
+            )
+          )
+        )
       );
+
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
       match /comments/{commentId} {
-        allow read: if signedIn();
-        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasAll(['uid','displayName','text','createdAt']);
-        allow update: if signedIn() && resource.data.uid == request.auth.uid;
-        allow delete: if signedIn() && (resource.data.uid == request.auth.uid
-          || get(/databases/$(database)/documents/posts/$(postId)).data.uid == request.auth.uid);
+        allow get, list: if signedIn();
+
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasAll(['uid', 'displayName', 'text', 'createdAt'])
+          && validText(request.resource.data.displayName, 80)
+          && validText(request.resource.data.text, 500)
+          && request.resource.data.createdAt is timestamp;
+
+        allow update: if false;
+        allow delete: if signedIn()
+          && (
+            resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/posts/$(postId)).data.uid == request.auth.uid
+          );
       }
     }
 
+    // Stories: signed-in members only.
     match /stories/{storyId} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasAll(['uid','mediaURL','mediaType','expiresAt','createdAt'])
-        && request.resource.data.expiresAt is timestamp;
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'uid', 'mediaURL', 'mediaType', 'expiresAt', 'createdAt'
+        ])
+        && request.resource.data.mediaURL is string
+        && request.resource.data.mediaType in ['image', 'video']
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.createdAt is timestamp;
+
       allow update: if signedIn() && (
         resource.data.uid == request.auth.uid
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
-          && request.resource.data.likes is list)
+        ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && (
+            oneUidAdded(
+              resource.data.get('likes', []),
+              request.resource.data.get('likes', []),
+              request.auth.uid
+            )
+            || oneUidRemoved(
+              resource.data.get('likes', []),
+              request.resource.data.get('likes', []),
+              request.auth.uid
+            )
+          )
+        )
       );
+
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
 
       match /comments/{commentId} {
-        allow read: if signedIn();
+        allow get, list: if signedIn();
         allow create: if signedIn()
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasAll(['uid','displayName','text','createdAt'])
-          && request.resource.data.text is string
-          && request.resource.data.text.size() <= 500;
-        allow update: if signedIn() && resource.data.uid == request.auth.uid;
+          && request.resource.data.keys().hasAll(['uid', 'displayName', 'text', 'createdAt'])
+          && validText(request.resource.data.displayName, 80)
+          && validText(request.resource.data.text, 500)
+          && request.resource.data.createdAt is timestamp;
+        allow update: if false;
         allow delete: if signedIn()
-          && (resource.data.uid == request.auth.uid
-            || get(/databases/$(database)/documents/stories/$(storyId)).data.uid == request.auth.uid);
+          && (
+            resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/stories/$(storyId)).data.uid == request.auth.uid
+          );
       }
     }
 
+    // Reels: signed-in members only.
     match /reels/{reelId} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasAll(['uid','videoURL','createdAt']);
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['uid', 'videoURL', 'createdAt'])
+        && request.resource.data.videoURL is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.get('likes', []) is list;
+
       allow update: if signedIn() && (
         resource.data.uid == request.auth.uid
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
-          && request.resource.data.likes is list)
+        ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && (
+            oneUidAdded(
+              resource.data.get('likes', []),
+              request.resource.data.get('likes', []),
+              request.auth.uid
+            )
+            || oneUidRemoved(
+              resource.data.get('likes', []),
+              request.resource.data.get('likes', []),
+              request.auth.uid
+            )
+          )
+        )
       );
+
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
 
       match /comments/{commentId} {
-        allow read: if signedIn();
+        allow get, list: if signedIn();
         allow create: if signedIn()
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasAll(['uid','displayName','text','createdAt']);
-        allow update: if signedIn()
-          && resource.data.uid == request.auth.uid;
+          && request.resource.data.keys().hasAll(['uid', 'displayName', 'text', 'createdAt'])
+          && validText(request.resource.data.displayName, 80)
+          && validText(request.resource.data.text, 500)
+          && request.resource.data.createdAt is timestamp;
+        allow update: if false;
         allow delete: if signedIn()
-          && (resource.data.uid == request.auth.uid
-            || get(/databases/$(database)/documents/reels/$(reelId)).data.uid == request.auth.uid);
+          && (
+            resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/reels/$(reelId)).data.uid == request.auth.uid
+          );
       }
     }
 
-    match /calls/{callId} {
-      allow read: if signedIn() && (resource.data.caller == request.auth.uid || resource.data.callee == request.auth.uid);
-      allow create: if signedIn() && request.resource.data.caller == request.auth.uid;
-      allow update: if signedIn() && (resource.data.caller == request.auth.uid || resource.data.callee == request.auth.uid);
-      allow delete: if false;
-      match /{candidateCollection}/{candidateId} {
-        allow read, create: if signedIn();
-      }
-    }
-
-    // Each chat is a private one-to-one conversation between exactly two users.
+    // One-to-one chats. Only the two members can access the chat or messages.
     match /chats/{chatId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow get, list: if signedIn() && request.auth.uid in resource.data.members;
+
       allow create: if signedIn()
         && request.resource.data.members is list
         && request.resource.data.members.size() == 2
-        && request.auth.uid in request.resource.data.members;
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members[0] != request.resource.data.members[1];
+
       allow update: if signedIn()
         && request.auth.uid in resource.data.members
         && request.resource.data.members == resource.data.members
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'updatedAt'])
+        && validText(request.resource.data.get('lastMessage', ''), 5000)
+        && request.resource.data.updatedAt is timestamp;
+
+      allow delete: if false;
+
       match /messages/{messageId} {
-        allow read: if signedIn()
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+        function chatMembers() {
+          return get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+        }
+
+        allow get, list: if signedIn() && request.auth.uid in chatMembers();
+
         allow create: if signedIn()
+          && request.auth.uid in chatMembers()
           && request.resource.data.senderId == request.auth.uid
-          && request.resource.data.receiverId in get(/databases/$(database)/documents/chats/$(chatId)).data.members
+          && request.resource.data.receiverId in chatMembers()
           && request.resource.data.receiverId != request.auth.uid
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+          && request.resource.data.keys().hasAll([
+            'senderId', 'receiverId', 'text', 'createdAt'
+          ])
+          && validText(request.resource.data.text, 5000)
+          && request.resource.data.createdAt is timestamp;
+
         allow update, delete: if false;
       }
+    }
+
+    // Calls and WebRTC signalling are visible only to caller and callee.
+    match /calls/{callId} {
+      function callParticipant() {
+        return signedIn()
+          && (
+            request.auth.uid == resource.data.caller
+            || request.auth.uid == resource.data.callee
+          );
+      }
+
+      allow get, list: if callParticipant();
+
+      allow create: if signedIn()
+        && request.resource.data.caller == request.auth.uid
+        && request.resource.data.callee is string
+        && request.resource.data.callee != request.auth.uid
+        && request.resource.data.mediaType in ['audio', 'video']
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.offer is map
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if callParticipant()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status'])
+        && (
+          (
+            request.auth.uid == resource.data.callee
+            && request.resource.data.status == 'accepted'
+            && request.resource.data.answer is map
+          )
+          ||
+          (
+            request.resource.data.status in ['ended', 'rejected', 'busy']
+            && (
+              request.resource.data.status == 'ended'
+              || request.auth.uid == resource.data.callee
+            )
+          )
+        );
+
+      allow delete: if false;
+
+      match /{candidateCollection}/{candidateId} {
+        function parentCall() {
+          return get(/databases/$(database)/documents/calls/$(callId)).data;
+        }
+
+        function isParticipant() {
+          return signedIn()
+            && (
+              request.auth.uid == parentCall().caller
+              || request.auth.uid == parentCall().callee
+            );
+        }
+
+        allow get, list: if isParticipant();
+
+        allow create: if isParticipant()
+          && (
+            (candidateCollection == 'callerCandidates' && request.auth.uid == parentCall().caller)
+            || (candidateCollection == 'calleeCandidates' && request.auth.uid == parentCall().callee)
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    // All other collections/documents are denied by default.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
