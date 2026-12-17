@@ -19,7 +19,16 @@ service cloud.firestore {
         && newList is list
         && newList.size() == oldList.size() + 1
         && newList.hasAll(oldList)
+        && uid is string
+        && !(uid in oldList)
         && uid in newList;
+    }
+
+    function oneItemRemoved(oldList, newList) {
+      return oldList is list
+        && newList is list
+        && newList.size() == oldList.size() - 1
+        && oldList.hasAll(newList);
     }
 
     function oneUidRemoved(oldList, newList, uid) {
@@ -112,10 +121,9 @@ service cloud.firestore {
                   ? request.resource.data.get('following', [])[request.resource.data.get('following', []).size() - 1]
                   : ''
               )
-              || oneUidRemoved(
+              || oneItemRemoved(
                 resource.data.get('following', []),
-                request.resource.data.get('following', []),
-                request.auth.uid
+                request.resource.data.get('following', [])
               )
             )
           )
@@ -160,7 +168,8 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
 
       allow update: if signedIn() && (
-        resource.data.uid == request.auth.uid
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'imageURL']))
         ||
         (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
@@ -215,7 +224,8 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
 
       allow update: if signedIn() && (
-        resource.data.uid == request.auth.uid
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'mediaURL', 'mediaType', 'expiresAt']))
         ||
         (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
@@ -265,7 +275,8 @@ service cloud.firestore {
         && request.resource.data.get('likes', []) is list;
 
       allow update: if signedIn() && (
-        resource.data.uid == request.auth.uid
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'videoURL']))
         ||
         (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
