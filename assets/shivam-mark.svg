@@ -1,9 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
 <defs>
- <linearGradient id="g" x1="18" y1="15" x2="111" y2="111" gradientUnits="userSpaceOnUse"><stop stop-color="#36E5FF"/><stop offset=".48" stop-color="#2878FF"/><stop offset="1" stop-color="#9B4DFF"/></linearGradient>
- <linearGradient id="h" x1="34" y1="31" x2="91" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9F4FF"/></linearGradient>
+ <linearGradient id="ribbon" x1="35" y1="40" x2="220" y2="218" gradientUnits="userSpaceOnUse"><stop stop-color="#00EFFF"/><stop offset=".22" stop-color="#087BFF"/><stop offset=".43" stop-color="#372BFF"/><stop offset=".61" stop-color="#F000F5"/><stop offset=".78" stop-color="#00E9D8"/><stop offset="1" stop-color="#087BFF"/></linearGradient>
+ <linearGradient id="orbit" x1="22" y1="205" x2="233" y2="53" gradientUnits="userSpaceOnUse"><stop stop-color="#A000FF"/><stop offset=".48" stop-color="#00EFFF"/><stop offset="1" stop-color="#167BFF"/></linearGradient>
+ <radialGradient id="orb" cx="0" cy="0" r="1" gradientTransform="matrix(18 22 -22 18 204 57)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset=".23" stop-color="#6DFBFF"/><stop offset=".58" stop-color="#087DFF"/><stop offset="1" stop-color="#1515A9"/></radialGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<path d="M64 8C33.1 8 8 31.4 8 60.2c0 16.2 8.1 30.6 21 40.1L25 119l22-11.4c5.4 1.8 11.1 2.8 17 2.8 30.9 0 56-23.4 56-52.2S94.9 8 64 8Z" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M34 70.5 51.5 48l14.2 17.2L84 42l-7.5 38L62 62.5 47 84l-13-13.5Z" fill="url(#g)" stroke="url(#h)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="94" cy="30" r="7" fill="#32DFFF"/>
+<path d="M20 176C62 230 181 232 230 154C267 95 218 48 159 55C91 63 25 119 20 176Z" stroke="url(#orbit)" stroke-width="5" stroke-linecap="round" opacity=".95" filter="url(#glow)"/>
+<path d="M37 131C52 65 105 48 137 88C158 114 164 158 190 157C220 156 231 119 211 95C191 71 160 79 137 111L111 148C87 183 57 188 39 164C27 147 28 133 37 131Z" stroke="#071A66" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37 131C52 65 105 48 137 88C158 114 164 158 190 157C220 156 231 119 211 95C191 71 160 79 137 111L111 148C87 183 57 188 39 164C27 147 28 133 37 131Z" stroke="url(#ribbon)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="M40 122C57 68 104 56 132 91M194 148C214 143 222 120 209 101M43 158C59 177 83 170 105 145" stroke="#C5FFFF" stroke-width="3.5" stroke-linecap="round" opacity=".82"/>
+<path d="M14 190C76 165 151 133 233 91" stroke="url(#orbit)" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M14 190C76 165 151 133 233 91" stroke="#B9FFFF" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+<circle cx="204" cy="57" r="17" fill="url(#orb)" stroke="#8CFBFF" stroke-width="2.5" filter="url(#glow)"/>
+<ellipse cx="198" cy="49" rx="6" ry="3.5" fill="#FFFFFF" opacity=".85"/>
 </svg>
